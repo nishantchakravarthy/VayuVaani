@@ -138,3 +138,10 @@ pytest
 The tests cover AQI breakpoints, data cleaning, feature timing (no peeking at the
 future), the quantile model, an end-to-end run on synthetic data, and the live
 forecast path with the APIs replaced by fake data.
+
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+Air quality and weather data fetched at run time stay under their providers' own terms: OpenAQ, CPCB and data.gov.in, and Open-Meteo.
