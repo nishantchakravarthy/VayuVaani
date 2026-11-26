@@ -18,17 +18,17 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
 :root{
-  --ink:#1b2a24;--muted:#5b6a62;--faint:#8a968f;--line:#d9e0da;--bg:#eef1ec;--card:#fbfcfa;
+  --ink:#16231e;--muted:#56645d;--faint:#64716a;--line:#d9e0da;--bg:#eef1ec;--card:#fbfcfa;
   --teal:#1f5a45;--teal-2:#2c7a5e;--teal-dark:#163f31;--teal-soft:#e1ebe4;--side:#17332a;--jac:#7a5ba6;
   --kn:"Tiro Kannada","Noto Serif Kannada","Nirmala UI",serif;
-  --good:#2e9e4f;--satisfactory:#8cc63f;--moderate:#e8b400;--poor:#f07f12;--verypoor:#e03131;--severe:#9c1c1c;
-  --shadow:0 1px 2px rgba(16,40,50,.05),0 4px 14px rgba(16,40,50,.05);
+  --good:#2b8150;--satisfactory:#a3b53a;--moderate:#e0a321;--poor:#e0691f;--verypoor:#c63b35;--severe:#7c2238;
+  --shadow:0 1px 2px rgba(20,45,35,.06),0 6px 20px rgba(20,45,35,.06);
   --hover:#fbfdfd;--track:#eef2f3;--grid:#e3e9ec;--grid2:#eef2f4;--ghost-border:#b9d9d6;--dash:#cfdbe0;
   --warn-bg:#fff6dc;--warn-line:#f1df9e;--warn-ink:#5c4700;--err-bg:#fdecec;--err-ink:#8b1a1a;
   --phone-frame:#1b2a24;--phone-bg:#e9eee8;--bubble:#fff;--glow1:#e3ece2;--glow2:#ebe6f2;
 }
 [data-theme=dark]{
-  --ink:#e3ebe6;--muted:#9aaba2;--faint:#76877e;--line:#25312c;--bg:#0f1513;--card:#151d1a;
+  --ink:#e6eee9;--muted:#a3b3ab;--faint:#8c9c94;--line:#25312c;--bg:#0f1513;--card:#151d1a;
   --teal:#3f9a73;--teal-2:#6cc49b;--teal-dark:#2f8060;--teal-soft:#1a2b24;--side:#0b110f;--jac:#a98ad6;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
   --hover:#16252c;--track:#1d2c33;--grid:#22323a;--grid2:#1b2a31;--ghost-border:#2a5652;--dash:#2b3d45;
@@ -39,7 +39,7 @@
 [data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.9) saturate(.6)}
 [data-theme=dark] .leaflet-container{background:#0b1519}
 
-[data-theme=dark] .chip[style*="#e8b400"],[data-theme=dark] .chip[style*="#8cc63f"]{color:#14240f}
+[data-theme=dark] .chip[style*="#e0a321"],[data-theme=dark] .chip[style*="#a3b53a"]{color:#14240f}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{font-family:"Schibsted Grotesk","Segoe UI",system-ui,sans-serif;font-feature-settings:"tnum" 1;color:var(--ink);display:flex;align-items:flex-start;
@@ -72,9 +72,10 @@ main{flex:1;min-width:0;padding:24px 30px 40px;max-width:1320px}
 .page-head h1{margin:0;font-size:24px}
 .page-head p{margin:3px 0 0;color:var(--muted);font-size:14px}
 .page-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)}
+html:not([data-theme=dark]) .card{border-color:transparent}
 .card h3{font-size:16px;font-weight:700;letter-spacing:-.1px}
-.card h3{margin:0 0 4px;font-size:15px}
+.card h3{margin:0 0 4px;font-size:16px;letter-spacing:-.15px}
 .card .sub{color:var(--muted);font-size:13px;margin:0 0 10px}
 .muted{color:var(--muted)}.small{font-size:12.5px}
 .row{display:grid;gap:16px;margin-bottom:16px}
@@ -88,7 +89,9 @@ main{flex:1;min-width:0;padding:24px 30px 40px;max-width:1320px}
 .btn.ghost{background:var(--card);color:var(--teal-2);border:1px solid var(--ghost-border)}
 .btn:disabled{opacity:.5;cursor:default}
 select,input[type=text],input[type=password],input[type=number]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;color:#fff;white-space:nowrap}
+.num,.val,.kpi,.strip,table,.heat,.ribbon,.reading,.big,[data-count]{font-variant-numeric:tabular-nums lining-nums}
+.chip{display:inline-block;font-size:12px;font-weight:650;padding:3px 10px;border-radius:99px;color:#fff;white-space:nowrap;letter-spacing:.1px}
+.chip[style*="#a3b53a"],.chip[style*="#e0a321"],.chip[style*="#e0691f"]{color:#1d1508}
 .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--teal-soft);color:var(--teal-dark);font-weight:600}
 .warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:16px}
 .error{background:var(--err-bg);color:var(--err-ink);border-radius:8px;padding:10px 12px;font-size:14px}
@@ -212,6 +215,8 @@ nav a .sh{display:none}
 
 /* Graphics tiers. High adds the live air canvas and depth; Low keeps everything still. */
 /* one italic-serif accent word in the hero headline */
+.chips-2{margin-top:8px;align-items:center}
+.chips-label{font-size:12px;opacity:.8;margin-right:2px}
 em.acc{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:1.12em;letter-spacing:.005em;line-height:.9}
 .sky canvas.air{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 html[data-q=high] .sky .pt{display:none}
@@ -478,13 +483,16 @@ footer{font-size:12px;color:var(--faint);margin-top:26px;line-height:1.5}
 
 <script>
 /* ------------------------------------------------------------------ constants */
+// Text in a category colour: on light pages the pale categories get a deeper shade so numbers stay readable.
+const INK_LIGHT={"#a3b53a":"#5f6f12","#e0a321":"#94650a","#2b8150":"#23774a","#e0691f":"#b0501a"};
+function ink(hex){ return document.documentElement.dataset.theme==="dark" ? hex : (INK_LIGHT[hex]||hex); }
 const CATS = [
-  {name:"Good",hex:"#2e9e4f",max:30,aqi:"0–50",impact:"Minimal impact."},
-  {name:"Satisfactory",hex:"#8cc63f",max:60,aqi:"51–100",impact:"Minor breathing discomfort for sensitive people."},
-  {name:"Moderate",hex:"#e8b400",max:90,aqi:"101–200",impact:"Breathing discomfort for people with lung or heart disease, children and older adults."},
-  {name:"Poor",hex:"#f07f12",max:120,aqi:"201–300",impact:"Breathing discomfort for most people on long exposure."},
-  {name:"Very Poor",hex:"#e03131",max:250,aqi:"301–400",impact:"Respiratory illness on long exposure."},
-  {name:"Severe",hex:"#9c1c1c",max:Infinity,aqi:"401–500",impact:"Affects healthy people; serious for those with existing disease."},
+  {name:"Good",hex:"#2b8150",max:30,aqi:"0–50",impact:"Minimal impact."},
+  {name:"Satisfactory",hex:"#a3b53a",max:60,aqi:"51–100",impact:"Minor breathing discomfort for sensitive people."},
+  {name:"Moderate",hex:"#e0a321",max:90,aqi:"101–200",impact:"Breathing discomfort for people with lung or heart disease, children and older adults."},
+  {name:"Poor",hex:"#e0691f",max:120,aqi:"201–300",impact:"Breathing discomfort for most people on long exposure."},
+  {name:"Very Poor",hex:"#c63b35",max:250,aqi:"301–400",impact:"Respiratory illness on long exposure."},
+  {name:"Severe",hex:"#7c2238",max:Infinity,aqi:"401–500",impact:"Affects healthy people; serious for those with existing disease."},
 ];
 const PM_EDGES=[0,30,60,90,120,250,380], AQI_EDGES=[0,50,100,200,300,400,500];
 const catOf = n => CATS.find(c=>c.name===n) || CATS[0];
@@ -937,7 +945,7 @@ function ribbonHTML(){
   let grid=""; const step=ymax>150?50:ymax>80?25:20; for(let v=step;v<ymax;v+=step) grid+=`<line x1="${Lp}" x2="${Wd-Rp}" y1="${Y(v)}" y2="${Y(v)}" class="grid" stroke-dasharray="2 5"/><text x="${Lp-8}" y="${Y(v)+4}" text-anchor="end" class="lbl">${v}</text>`;
   const iMax=mid.indexOf(Math.max(...mid)), dayIdx=pts.map((p,i)=>i).filter(i=>{ const h=D(pts[i].t).getHours(); return h>=7&&h<=19; });
   const iMin=(dayIdx.length?dayIdx:pts.map((p,i)=>i)).reduce((a,b)=>mid[b]<mid[a]?b:a);
-  const mark=(i,label,above)=>`<g><circle cx="${X(i)}" cy="${Y(mid[i])}" r="5" fill="var(--card)" stroke="${catOfPm(mid[i]).hex}" stroke-width="3"/><text x="${Math.min(Wd-Rp-4,Math.max(Lp+4,X(i)))}" y="${Y(mid[i])+(above?-12:22)}" text-anchor="${X(i)>Wd-140?"end":X(i)<Lp+120?"start":"middle"}" class="big">${label}</text></g>`;
+  const mark=(i,label,above)=>`<g><circle cx="${X(i)}" cy="${Y(mid[i])}" r="5" fill="var(--card)" stroke="${catOfPm(mid[i]).hex}" stroke-width="3"/><text x="${Math.min(Wd-Rp-4,Math.max(Lp+60,X(i)))}" y="${Y(mid[i])+(above?-12:22)}" text-anchor="${X(i)>Wd-140?"end":X(i)<Lp+120?"start":"middle"}" class="big">${label}</text></g>`;
   return `<div class="card ribbon"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><div><h3>The next 48 hours across Bengaluru</h3><p class="sub" style="margin:2px 0 6px">Average forecast of all reporting stations, with its likely range. Shaded: night.</p></div>
     <div class="small muted">Worst around <b style="color:var(--ink)">${fmtT(pts[iMax].t)}</b>, cleanest daytime around <b style="color:var(--ink)">${fmtT(pts[iMin].t)}</b></div></div>
     <div id="ribbonBox"><svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="City-wide PM2.5 forecast for the next 48 hours">
@@ -966,8 +974,8 @@ function pageDashboard(v){
   v.innerHTML = `<section class="sky" id="sky">${skyHTML(S.live)}</section>` + demoNote() +
   (off.length?`<div class="offline"><b>${st.length} stations reporting</b>, ${off.length} offline (no reading in the last 6 hours): ${uniqueNames(off.map(o=>o.name)).map(esc).join(", ")}. They come back automatically when their readings resume.</div>`:"") + `
   <div class="strip">
-    <div class="kpi"><div class="label">Cleanest place in the next 24 h</div><div class="val" style="color:${catOf(st[st.length-1].peak.category).hex}">${r0(st[st.length-1].peak.q50)} <span>µg/m³ at worst</span></div><div class="note">${esc(shortName(st[st.length-1].name))}</div></div>
-    <div class="kpi"><div class="label">Worst place in the next 24 h</div><div class="val" style="color:${catOf(worst.peak.category).hex}">${r0(worst.peak.q50)} <span>µg/m³</span></div><div class="note">${esc(shortName(worst.name))}, ${fmtT(worst.peak.time)}</div></div>
+    <div class="kpi"><div class="label">Cleanest place in the next 24 h</div><div class="val" style="color:${ink(catOf(st[st.length-1].peak.category).hex)}">${r0(st[st.length-1].peak.q50)} <span>µg/m³ at worst</span></div><div class="note">${esc(shortName(st[st.length-1].name))}</div></div>
+    <div class="kpi"><div class="label">Worst place in the next 24 h</div><div class="val" style="color:${ink(catOf(worst.peak.category).hex)}">${r0(worst.peak.q50)} <span>µg/m³</span></div><div class="note">${esc(shortName(worst.name))}, ${fmtT(worst.peak.time)}</div></div>
     <div class="kpi"><div class="label">Stations that may reach Poor</div><div class="val">${st.filter(s=>s.maxPoor>=.3).length} <span>of ${st.length}</span></div><div class="note">30%+ chance in the next 24 h</div></div>
     <div class="kpi"><div class="label">Forecast error (tested)</div><div class="val">${S.acc&&S.acc.model?S.acc.model.mae.toFixed(1):"–"} <span>µg/m³</span></div><div class="note">${S.acc&&S.acc.model?Math.round(S.acc.skill_vs_persistence*100)+"% better than \"stays the same\"":""}</div></div>
   </div>
@@ -1043,7 +1051,7 @@ function skyHTML(L){
     bx+=bw+6; }
   let trees=""; for(let i=0;i<22;i++){ const x=hash(i+200)*W, r=10+hash(i+210)*14; trees+=`<circle cx="${x}" cy="${H-r*.6}" r="${r}"/><circle cx="${x+r*.8}" cy="${H-r*.4}" r="${r*.75}"/>`; }
   g+=`<g fill="${front}">${fs}</g>${lights}<g fill="${phase==="day"?"#2f6e5c":"#0c2a2a"}" opacity=".95">${trees}</g>`;
-  const pol = a.pm25!=null ? `<span class="glass"><b>${r0(a.pm25)}</b>PM2.5</span><span class="glass"><b>${r0(a.pm10)}</b>PM10</span><span class="glass"><b>${r0(a.no2)}</b>NO₂</span><span class="glass"><b>${r0(a.o3)}</b>O₃</span>` : "";
+  const pol = a.no2!=null ? `<span class="chips-label">Other gases, CAMS model estimate</span><span class="glass"><b>${r0(a.no2)}</b>NO₂ µg/m³</span><span class="glass"><b>${r0(a.o3)}</b>O₃ µg/m³</span>` : "";
   const wx = w.temp!=null ? `<span class="glass"><b>${Math.round(w.temp)}°</b>${esc(w.desc)}</span><span class="glass"><b>${r0(w.wind)}</b>km/h wind from the ${compass(w.wind_dir)}</span><span class="glass"><b>${r0(w.rh)}%</b>humidity</span>` : "";
   return `<div class="bg" style="background:linear-gradient(180deg,${PAL[0]} 0%,${PAL[1]} 58%,${PAL[2]} 100%)"></div>
     <div class="haze" style="background:linear-gradient(180deg,rgba(0,0,0,0) 0%,${cat?HAZE[cat.name]:"rgba(0,0,0,0)"} 55%,${cat?HAZE[cat.name]:"rgba(0,0,0,0)"} 100%)"></div>
@@ -1054,7 +1062,7 @@ function skyHTML(L){
         <div class="greet">${greet}, Bengaluru. It's ${now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}.</div>
         <h1>${cat?`The air is <em class="acc">${cat.name.toLowerCase()}</em> right now`:`Bengaluru's air, <em class="acc">hour by hour</em>`}</h1>
         <div class="lede">${calm} ${pm!=null?`Reading based on the ${src}.`:""}</div>
-        <div class="chips">${wx}${pol}</div>
+        <div class="chips">${wx}</div>${pol?`<div class="chips chips-2">${pol}</div>`:""}
         ${win?`<div class="breath"><i></i>${win}</div>`:""}
       </div>
       <div class="reading"><div class="num" ${pm!=null?`data-count="${Math.round(pm)}"`:""}>${pm!=null?r0(pm):"–"}</div><div class="unit">µg/m³ of PM2.5 in the air now</div>${cat?`<div class="idx"><span class="chip" style="background:${cat.hex}">${cat.name}</span> index ${idx}</div>`:""}</div>
@@ -1067,7 +1075,7 @@ function stationRow(s){
   const p=s.peak, c=catOf(p.category);
   return `<button class="srow" onclick="location.hash='#/station/${encodeURIComponent(s.id)}'">
     <div><div class="nm">${esc(shortName(s.name))}</div></div>
-    <div class="big" style="color:${c.hex}">${r0(p.q50)}<small>peak µg/m³</small></div>
+    <div class="big" style="color:${ink(c.hex)}">${r0(p.q50)}<small>peak µg/m³</small></div>
     <div class="scale">${bands}<span class="rng" style="left:${pos(p.q10)}%;width:${pos(p.q90)-pos(p.q10)}%"></span>${s.now_pm25!=null?`<span class="now" style="left:${pos(s.now_pm25)}%"></span>`:""}<span class="pk" style="left:${pos(p.q50)}%;background:${c.hex}"></span></div>
     <div class="st">${p.category} around ${fmtT(p.time)}, now ${r0(s.now_pm25)} µg/m³${s.maxPoor>=.1?`, ${pct(s.maxPoor)} chance of Poor`:""}</div>
   </button>`;
@@ -1099,15 +1107,15 @@ function pageStation(v, id){
   const p=s.peak, c=catOf(p.category), next=next24(s);
   const best=next.reduce((a,b)=>b.q50<a.q50?b:a,next[0]);
   const adv=ADVICE[p.category]||ADVICE.Good;
-  v.innerHTML = head(esc(s.name), `Forecast from ${fmtT(s.issued)} for the next 48 hours, peak ${p.category.toLowerCase()} at ${fmtT(p.time)}.`, "", p.category, stationSelect(s.id,"location.hash='#/station/'+encodeURIComponent(this.value)")) + demoNote() + `
+  v.innerHTML = head(esc(s.name), `Forecast from ${fmtT(s.issued)} for the next 48 hours. Worst in the next 24 hours: ${p.category.toLowerCase()}, around ${fmtT(p.time)}.`, "", p.category, stationSelect(s.id,"location.hash='#/station/'+encodeURIComponent(this.value)")) + demoNote() + `
   <div class="strip">
     <div class="kpi"><div class="label">Now</div><div class="val" style="color:${s.nowCat?s.nowCat.hex:"inherit"}">${r0(s.now_pm25)} <span>µg/m³</span></div><div class="note">${s.nowCat?s.nowCat.name+", index "+pmIndex(s.now_pm25):"No reading"}</div></div>
-    <div class="kpi"><div class="label">Worst hour (next 24 h)</div><div class="val" style="color:${c.hex}">${r0(p.q50)} <span>µg/m³</span></div><div class="note">${fmtT(p.time)}, likely ${r0(p.q10)}–${r0(p.q90)}</div></div>
-    <div class="kpi"><div class="label">Cleanest hour (next 24 h)</div><div class="val" style="color:${catOfPm(best.q50).hex}">${r0(best.q50)} <span>µg/m³</span></div><div class="note">${fmtT(best.time)}</div></div>
+    <div class="kpi"><div class="label">Worst hour (next 24 h)</div><div class="val" style="color:${ink(c.hex)}">${r0(p.q50)} <span>µg/m³</span></div><div class="note">${fmtT(p.time)}, likely ${r0(p.q10)}–${r0(p.q90)}</div></div>
+    <div class="kpi"><div class="label">Cleanest hour (next 24 h)</div><div class="val" style="color:${ink(catOfPm(best.q50).hex)}">${r0(best.q50)} <span>µg/m³</span></div><div class="note">${fmtT(best.time)}</div></div>
     <div class="kpi"><div class="label">Chance of Poor or worse</div><div class="val">${pct(s.maxPoor)}</div><div class="note">highest hourly chance in the next 24 h</div></div>
   </div>
   <div class="card" style="margin-bottom:16px">
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">PM2.5 forecast</h3><span class="chip" style="background:${c.hex}">Peak: ${p.category}</span>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">PM2.5 forecast, next 48 hours</h3>${(()=>{ const h48=upcoming(s).slice(0,48), m=h48.reduce((x,y)=>y.q50>x.q50?y:x,h48[0]), c48=catOfPm(m.q50); return `<span class="chip" style="background:${c48.hex}">48 h peak: ${c48.name}, ${fmtT(m.time)}</span>`; })()}
       <label class="toggle" style="margin-left:auto"><input type="checkbox" id="camsT"> Compare with CAMS model</label></div>
     <div id="chartBox" style="margin-top:8px"></div>
     <div class="small muted">Line: most likely value. Band: 80% range. Background: AQI category. <span id="chartNote"></span></div>
@@ -1151,8 +1159,8 @@ async function loadExplain(s){
   $("whyMeta").innerHTML=`For ${fmtT(e.target_time)}. Method: ${esc(e.method)}.`;
   const mx=Math.max(20,...e.drivers.map(d=>Math.abs(d.effect_pct)));
   $("drivers").innerHTML=e.drivers.map(d=>{ const w=Math.abs(d.effect_pct)/mx*50, up=d.effect_pct>0; return `<div class="d"><span>${esc(d.factor)}</span>
-    <div class="bar"><i style="${up?`left:50%;width:${w}%;background:#f07f12`:`right:50%;width:${w}%;background:#2e9e4f`}"></i><i style="left:50%;width:1px;background:#9aa8b1"></i></div>
-    <b style="color:${up?"#c45f00":"#23803f"};text-align:right">${up?"+":""}${d.effect_pct}%</b><div class="why">${esc(d.text)}</div></div>`; }).join("") +
+    <div class="bar"><i style="${up?`left:50%;width:${w}%;background:#e0691f`:`right:50%;width:${w}%;background:#2b8150`}"></i><i style="left:50%;width:1px;background:#9aa8b1"></i></div>
+    <b style="color:${up?"#b3541a":"#2a7a4b"};text-align:right">${up?"+":""}${d.effect_pct}%</b><div class="why">${esc(d.text)}</div></div>`; }).join("") +
     `<p class="small muted" style="margin-top:10px">Orange pushes pollution up, green pulls it down, compared with ${esc(e.baseline||"a typical hour")}.</p>`;
   const base=e.what_if[0].pm25;
   $("whatif").innerHTML=`<table><tr><th>Scenario</th><th>PM2.5</th><th>Change</th><th>Category</th></tr>${e.what_if.map((w,i)=>{ const c=catOfPm(w.pm25); return `<tr class="${i===0?"hl":""}"><td>${esc(w.scenario)}</td><td>${r0(w.pm25)} µg/m³</td><td>${i===0?"–":(w.change_pct>0?"+":"")+w.change_pct+"%"}</td><td><span class="chip" style="background:${c.hex}">${c.name}</span></td></tr>`; }).join("")}</table>
@@ -1465,7 +1473,7 @@ function getTheme(){ try{ const t=localStorage.getItem("vv-theme"); if(t) return
 function applyTheme(t){ document.documentElement.dataset.theme=t; const moon='<svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg>', sun='<svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
   $("themeBtn").innerHTML = t==="dark"?sun+" Light mode":moon+" Dark mode"; }
 applyTheme(getTheme());
-$("themeBtn").onclick=()=>{ const t=document.documentElement.dataset.theme==="dark"?"light":"dark"; try{ localStorage.setItem("vv-theme",t); }catch(e){} applyTheme(t); };
+$("themeBtn").onclick=()=>{ const t=document.documentElement.dataset.theme==="dark"?"light":"dark"; try{ localStorage.setItem("vv-theme",t); }catch(e){} applyTheme(t); if(S.status) route(); };
 $("settingsBtn").onclick=openSettings; $("closeSettings").onclick=closeSettings;
 $("saveSettings").onclick=async()=>{ try{ localStorage.setItem("vv-lang2",$("lang2Sel").value); localStorage.setItem("vv-quality",$("motionSel").value); localStorage.removeItem("vv-quality-auto"); }catch(e){} applyQuality(); route();
   if(document.documentElement.classList.contains("viewer")){ closeSettings(); return; }
