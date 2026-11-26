@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>VayuVaani, Bengaluru air forecast</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Tiro+Kannada&family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&family=Tiro+Kannada&family=Tiro+Devanagari+Hindi&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
@@ -211,6 +211,8 @@ nav a .sh{display:none}
 @media (hover:none){ .hover{cursor:default} }
 
 /* Graphics tiers. High adds the live air canvas and depth; Low keeps everything still. */
+/* one italic-serif accent word in the hero headline */
+em.acc{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:1.12em;letter-spacing:.005em;line-height:.9}
 .sky canvas.air{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 html[data-q=high] .sky .pt{display:none}
 html[data-q=high]:not(.scrolling) .glass{backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2)}
@@ -756,6 +758,86 @@ function welcomeHTML(){
     </div></div>`;
 }
 
+/* ------------------------------------------------------------------ WebGL air (High) */
+// One full-screen shader draws an aurora whose colour follows the AQI category, three soft
+// light ribbons that sway with the wind, and haze over the skyline; GPU particles drift with
+// the real wind, their number following PM2.5. Falls back to the 2D canvas if WebGL is missing.
+const GLAIR={};
+function startAirGL(sky, cv, opt){
+  const gl=cv.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:false,powerPreference:"high-performance"});
+  if(!gl) return false;
+  const sh=(type,src)=>{ const o=gl.createShader(type); gl.shaderSource(o,src); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const prog=(vs,fs)=>{ const p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+  let skyP, ptP;
+  try{
+    skyP=prog(`attribute vec2 p; varying vec2 uv; void main(){ uv=p*.5+.5; gl_Position=vec4(p,0.,1.); }`,
+    `precision mediump float; varying vec2 uv; uniform float t,aspect,haze,day,wind; uniform vec3 tint,cool; uniform vec2 mouse;
+     float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+     float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+     float fbm(vec2 p){ float v=0.,a=.5; for(int i=0;i<5;i++){ v+=a*n(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }
+     void main(){
+       vec2 q=vec2(uv.x*aspect,uv.y)+mouse*vec2(.04,.02);
+       // Each layer gives a colour and a coverage; they are joined so the overlay only ever
+       // lightens the sky by day and glows by night, never muddies it.
+       float curtain=fbm(vec2(q.x*1.3+t*.025*wind, q.y*3.-t*.05));
+       float band=smoothstep(.35,.95,uv.y)*smoothstep(1.02,.62,uv.y);
+       float a1=pow(curtain,2.2)*band*(1.-day*.85)*.9;                 // aurora curtains (mostly at night)
+       vec3 c1=mix(cool,tint,smoothstep(.2,.9,curtain));
+       float a2=0.;                                                    // light ribbons, kept right of the headline
+       float side=smoothstep(.38,.62,uv.x);
+       for(int k=0;k<3;k++){ float fk=float(k);
+         float y=.6+fk*.075+.05*sin(q.x*(1.4+fk*.5)+t*(.22+fk*.07)*wind+fk*2.)+.02*sin(q.x*4.+t*.6);
+         float d=abs(uv.y-y); float g=exp(-d*d*9000.)*.5+exp(-d*d*500.)*.14;
+         a2+=g*(.55+.45*sin(q.x*2.+t*.4+fk*1.7)); }
+       a2=clamp(a2*side*(.95-day*.35),0.,1.);
+       vec3 c2=mix(tint,vec3(1.),.55+.4*day);
+       float a3=smoothstep(.6,.0,uv.y)*haze*(.75+.25*fbm(vec2(q.x*2.+t*.03*wind,uv.y*4.)));   // haze over the skyline
+       vec3 c3=mix(tint,vec3(1.),.35+.5*day);
+       float A=1.-(1.-a1)*(1.-a2)*(1.-a3);
+       vec3 C=(c1*a1+c2*a2+c3*a3)/max(a1+a2+a3,1e-4);
+       gl_FragColor=vec4(C*A,A);
+     }`);
+    ptP=prog(`attribute vec4 a; uniform float t,aspect,dpr,wind; uniform vec2 vel,mouse; varying float vz;
+       void main(){ float z=a.z; float sp=.25+z*1.6;
+         vec2 p=a.xy+vel*t*sp*.0016+vec2(sin(t*.37+a.w),cos(t*.29+a.w))*.008*(1.+z);
+         p=fract(p); p-=mouse*vec2(.025,.016)*(z+.2);
+         gl_Position=vec4(p.x*2.-1.,p.y*1.9-.9,0.,1.); gl_PointSize=(1.2+z*z*9.)*dpr; vz=z; }`,
+     `precision mediump float; varying float vz; uniform vec3 tint; uniform float op;
+       void main(){ vec2 c=gl_PointCoord-.5; float r=dot(c,c)*4.; float e=vz>.82?exp(-r*2.):exp(-r*5.); float a=e*(.25+.55*(1.-vz*.55))*op; gl_FragColor=vec4(tint*a,a); }`);
+  }catch(err){ console.warn("WebGL air off:",err.message); return false; }
+
+  const quad=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,quad); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const N=Math.round(Math.min(3200,Math.max(260,opt.pm*22))), arr=new Float32Array(N*4);
+  for(let i=0;i<N;i++){ arr[i*4]=Math.random(); arr[i*4+1]=Math.random(); arr[i*4+2]=Math.pow(Math.random(),1.7); arr[i*4+3]=Math.random()*6.28; }
+  const pts=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,pts); gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);
+  const U=(p,n)=>gl.getUniformLocation(p,n);
+  let W=0,H=0,dpr=1, mx=0,my=0,tx=0,ty=0, visible=true;
+  const size=()=>{ dpr=Math.min(devicePixelRatio||1,2); W=sky.clientWidth; H=sky.clientHeight; cv.width=W*dpr; cv.height=H*dpr; gl.viewport(0,0,cv.width,cv.height); };
+  size(); GLAIR.resize && removeEventListener("resize",GLAIR.resize); GLAIR.resize=size; addEventListener("resize",size);
+  GLAIR.io && GLAIR.io.disconnect(); GLAIR.io=new IntersectionObserver(es=>{ visible=es[0].isIntersecting; }); GLAIR.io.observe(sky);
+  sky.onmousemove=e=>{ const r=sky.getBoundingClientRect(); tx=(e.clientX-r.left)/r.width-.5; ty=.5-(e.clientY-r.top)/r.height; };
+  sky.onmouseleave=()=>{ tx=0; ty=0; };
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  const t0=performance.now();
+  function frame(now){
+    AIR.raf=requestAnimationFrame(frame);
+    const hc=document.documentElement.classList;
+    if(!visible || hc.contains("paused") || hc.contains("scrolling") || !document.body.contains(cv)) return;
+    const t=(now-t0)/1000; mx+=(tx-mx)*.06; my+=(ty-my)*.06;
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(skyP); gl.bindBuffer(gl.ARRAY_BUFFER,quad); const lp=gl.getAttribLocation(skyP,"p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+    gl.uniform1f(U(skyP,"t"),t); gl.uniform1f(U(skyP,"aspect"),W/H); gl.uniform1f(U(skyP,"haze"),opt.haze); gl.uniform1f(U(skyP,"day"),opt.day?1:0);
+    gl.uniform1f(U(skyP,"wind"),opt.windK); gl.uniform3fv(U(skyP,"tint"),opt.tint); gl.uniform3fv(U(skyP,"cool"),opt.cool); gl.uniform2f(U(skyP,"mouse"),mx,my);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4); gl.disableVertexAttribArray(lp);
+    gl.useProgram(ptP); gl.bindBuffer(gl.ARRAY_BUFFER,pts); const la=gl.getAttribLocation(ptP,"a"); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la,4,gl.FLOAT,false,0,0);
+    gl.uniform1f(U(ptP,"t"),t); gl.uniform1f(U(ptP,"aspect"),W/H); gl.uniform1f(U(ptP,"dpr"),dpr); gl.uniform2f(U(ptP,"vel"),opt.vx,opt.vy); gl.uniform2f(U(ptP,"mouse"),mx,my);
+    gl.uniform3fv(U(ptP,"tint"),opt.ptint); gl.uniform1f(U(ptP,"op"),opt.day?.75:1);
+    gl.drawArrays(gl.POINTS,0,N); gl.disableVertexAttribArray(la);
+  }
+  AIR.raf=requestAnimationFrame(frame);
+  return true;
+}
+
 /* ------------------------------------------------------------------ live air canvas (High) */
 // Particles drift with today's real wind; their number follows PM2.5. Three depth layers,
 // soft bokeh up close, a haze band over the skyline, rain streaks when it's raining,
@@ -764,10 +846,22 @@ const AIR={raf:0};
 function startAir(){
   cancelAnimationFrame(AIR.raf);
   const sky=$("sky"); if(!sky || quality()!=="high") return;
-  let cv=sky.querySelector("canvas.air"); if(!cv){ cv=document.createElement("canvas"); cv.className="air"; sky.insertBefore(cv, sky.querySelector(".content")); }
+  let cv=sky.querySelector("canvas.air:not(.airgl)"); if(!cv){ cv=document.createElement("canvas"); cv.className="air"; sky.insertBefore(cv, sky.querySelector(".content")); }
   const ctx=cv.getContext("2d"), L=S.live||{}, w=L.weather||{}, a=L.air||{};
   const pm=a.pm25 ?? (S.stations.length? S.stations.reduce((t,s)=>t+(s.now_pm25||0),0)/S.stations.length : 25);
   const cat=catOfPm(pm||0), day=sky.classList.contains("day");
+  {
+    let g=sky.querySelector("canvas.airgl");
+    if(!g && !GLAIR.failed){ g=document.createElement("canvas"); g.className="air airgl"; sky.insertBefore(g, sky.querySelector(".content")); }
+    if(g && !GLAIR.failed){
+      const rgb=h=>{ const v=parseInt(h.slice(1),16); return [(v>>16&255)/255,(v>>8&255)/255,(v&255)/255]; };
+      const ww=Math.max(2,(L.weather||{}).wind||8), dd=(((L.weather||{}).wind_dir??90)+180)*Math.PI/180;
+      const tint=rgb(cat.hex), ok=startAirGL(sky,g,{pm:pm||20, haze:Math.min(.5,.05+(pm||0)/240), day, windK:Math.min(2.5,.5+ww/12),
+        vx:Math.sin(dd)*ww, vy:Math.cos(dd)*ww*.15, tint, ptint:day?[1,.98,.9]:[.92,.96,1], cool:day?[.75,.9,1]:[.25,.85,.75]});
+      if(ok){ cv.remove(); return; }
+      GLAIR.failed=true; g.remove();
+    }
+  }
   const tint=({Good:[255,255,255],Satisfactory:[242,248,214],Moderate:[255,231,170],Poor:[255,204,150],"Very Poor":[255,176,150],Severe:[255,150,140]})[cat.name];
   const wind=Math.max(2,w.wind||8), dir=((w.wind_dir??90)+180)*Math.PI/180;      // blowing towards
   const vx=Math.sin(dir)*wind*.9, vy=-Math.cos(dir)*wind*.12;
@@ -958,7 +1052,7 @@ function skyHTML(L){
     <div class="content ${phase}">
       <div style="flex:1;min-width:0">
         <div class="greet">${greet}, Bengaluru. It's ${now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}.</div>
-        <h1>${cat?`The air is ${cat.name.toLowerCase()} right now`:"Bengaluru's air, hour by hour"}</h1>
+        <h1>${cat?`The air is <em class="acc">${cat.name.toLowerCase()}</em> right now`:`Bengaluru's air, <em class="acc">hour by hour</em>`}</h1>
         <div class="lede">${calm} ${pm!=null?`Reading based on the ${src}.`:""}</div>
         <div class="chips">${wx}${pol}</div>
         ${win?`<div class="breath"><i></i>${win}</div>`:""}
