@@ -405,6 +405,41 @@ pre.log{background:#0f1b22;color:#c7d5dc;font-size:12px;padding:12px;border-radi
 footer{font-size:12px;color:var(--faint);margin-top:26px;line-height:1.5}
 @media (max-width:1100px){.r-hero,.r-map,.r2{grid-template-columns:1fr}.r4{grid-template-columns:1fr 1fr}.advice{grid-template-columns:1fr 1fr}.steps-h{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.r3{grid-template-columns:1fr}}
+
+/* How it works: a learning roadmap */
+.rm{position:relative;margin:4px 0 18px;padding-left:58px}
+.rm::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.rm .fill{position:absolute;left:21px;top:8px;width:2px;height:0;background:var(--teal-2);transition:height .35s ease}
+.stop{position:relative;margin-bottom:16px}
+.stop .n{position:absolute;left:-58px;top:18px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:var(--card);border:2px solid var(--line);color:var(--muted);transition:background .3s,border-color .3s,color .3s}
+.stop.seen .n{border-color:var(--teal-2);color:var(--teal-2)}
+.stop.here .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.stop .card{margin:0}
+.stop h3{font-size:19px;margin:0 0 2px}
+.stop .kick{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.stop p.body{font-size:14.5px;line-height:1.6;margin:0 0 12px;max-width:72ch}
+.stop .live{border:1px solid var(--line);border-left:3px solid var(--teal-2);border-radius:8px;padding:10px 14px;font-size:13.5px;line-height:1.55;background:var(--teal-soft);color:var(--ink);margin-bottom:12px}
+.stop .live b.l{display:block;font-size:12px;color:var(--teal-dark);margin-bottom:2px}
+[data-theme=dark] .stop .live b.l{color:var(--teal-2)}
+.stop .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.stop .say{font-size:14px;line-height:1.5;margin:0;padding-top:10px;border-top:1px dashed var(--line)}
+.stop .say em{font-family:"Instrument Serif",Georgia,serif;font-size:17px;color:var(--teal-2)}
+.stop details{margin-top:10px;font-size:13.5px;line-height:1.55}
+.stop details summary{cursor:pointer;color:var(--teal-2);font-weight:600}
+.stop details ul{margin:6px 0 0;padding-left:18px}
+.rmjump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.rmjump button{font:inherit;font-size:12.5px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.rmjump button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.phase{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.phase:last-child{border-bottom:0}
+.phase .st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;justify-self:start;align-self:start}
+.phase .st.done{background:#2b8150;color:#fff}.phase .st.next{background:var(--teal-soft);color:var(--teal-dark);border:1px dashed var(--teal-2)}
+.phase b{display:block;font-size:14.5px}.phase span.d{font-size:13.5px;color:var(--muted);line-height:1.5}
+.gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 22px}
+.gloss div{font-size:13.5px;line-height:1.5}.gloss b{display:block;font-size:14px}
+.pitch{font-size:15.5px;line-height:1.65;margin:0}
+@media (max-width:760px){.rm{padding-left:46px}.rm::before,.rm .fill{left:16px}.stop .n{left:-46px;width:34px;height:34px;font-size:14px}.gloss{grid-template-columns:1fr}.phase{grid-template-columns:1fr;gap:6px}.rmjump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.rmjump button{flex:none}}
+html[data-q=low] .rm .fill,html[data-q=low] .stop .n{transition:none}
 </style>
 </head>
 <body>
@@ -519,18 +554,19 @@ const ICONS = {
   plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/></svg>',
   alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 16V11a6 6 0 0 0-12 0v5l-2 3h16zM10 21h4"/></svg>',
   model:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h5a3.5 3.5 0 0 0 0-7h-2a3.5 3.5 0 0 1 0-7h5"/></svg>',
   about:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
 };
-const PAGES = [["dashboard","Today's air","dash"],["station","Stations","station"],["planner","Plan outdoors","plan"],["alerts","Alerts","alert"],["model","Accuracy","model"],["about","About","about"]];
-const SHORT = {dashboard:"Today",station:"Stations",planner:"Plan",alerts:"Alerts",model:"Accuracy",about:"About"};
+const PAGES = [["dashboard","Today's air","dash"],["station","Stations","station"],["planner","Plan outdoors","plan"],["alerts","Alerts","alert"],["model","Accuracy","model"],["learn","How it works","learn"],["about","About","about"]];
+const SHORT = {dashboard:"Today",station:"Stations",planner:"Plan",alerts:"Alerts",model:"Accuracy",learn:"Learn",about:"About"};
 // Optional second language for labels (Settings). English only by default.
 const L2 = {
   kn:{font:'"Tiro Kannada","Noto Serif Kannada","Nirmala UI",serif', brand:"ವಾಯುವಾಣಿ",
-      nav:{dashboard:"ಇಂದಿನ ಗಾಳಿ",station:"ನಿಲ್ದಾಣಗಳು",planner:"ಹೊರಾಂಗಣ ಯೋಜನೆ",alerts:"ಎಚ್ಚರಿಕೆಗಳು",model:"ನಿಖರತೆ",about:"ಪರಿಚಯ"},
-      word:{dashboard:"ವಾಯು",station:"ನಿಲ್ದಾಣ",planner:"ಹೊರಗೆ",alerts:"ಎಚ್ಚರಿಕೆ",model:"ನಿಖರತೆ",about:"ಪರಿಚಯ"}},
+      nav:{dashboard:"ಇಂದಿನ ಗಾಳಿ",station:"ನಿಲ್ದಾಣಗಳು",planner:"ಹೊರಾಂಗಣ ಯೋಜನೆ",alerts:"ಎಚ್ಚರಿಕೆಗಳು",model:"ನಿಖರತೆ",learn:"ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",about:"ಪರಿಚಯ"},
+      word:{dashboard:"ವಾಯು",station:"ನಿಲ್ದಾಣ",planner:"ಹೊರಗೆ",alerts:"ಎಚ್ಚರಿಕೆ",model:"ನಿಖರತೆ",learn:"ಕಲಿಕೆ",about:"ಪರಿಚಯ"}},
   hi:{font:'"Tiro Devanagari Hindi","Noto Serif Devanagari","Nirmala UI",serif', brand:"वायुवाणी",
-      nav:{dashboard:"आज की हवा",station:"स्टेशन",planner:"बाहर की योजना",alerts:"चेतावनियाँ",model:"सटीकता",about:"परिचय"},
-      word:{dashboard:"वायु",station:"स्टेशन",planner:"बाहर",alerts:"चेतावनी",model:"सटीकता",about:"परिचय"}},
+      nav:{dashboard:"आज की हवा",station:"स्टेशन",planner:"बाहर की योजना",alerts:"चेतावनियाँ",model:"सटीकता",learn:"यह कैसे काम करता है",about:"परिचय"},
+      word:{dashboard:"वायु",station:"स्टेशन",planner:"बाहर",alerts:"चेतावनी",model:"सटीकता",learn:"सीखें",about:"परिचय"}},
 };
 function lang2(){ try{ return localStorage.getItem("vv-lang2")||"none"; }catch(e){ return "none"; } }
 function l2(){ return L2[lang2()]||null; }
@@ -657,9 +693,9 @@ function route(){
   const [page, arg] = location.hash.slice(2).split("/");
   const v=$("view");
   if(!S.status){ v.innerHTML=""; return; }
-  if(!ready() && page!=="about"){ v.innerHTML = welcomeHTML(); bindRun(); return; }
+  if(!ready() && page!=="about" && page!=="learn"){ v.innerHTML = welcomeHTML(); bindRun(); return; }
   const key=(page||"dashboard")+"/"+(arg||""), changed=key!==S.lastPage; S.lastPage=key;
-  ({dashboard:pageDashboard, station:pageStation, planner:pagePlanner, alerts:pageAlerts, model:pageModel, about:pageAbout}[page||"dashboard"] || pageDashboard)(v, arg && decodeURIComponent(arg));
+  ({dashboard:pageDashboard, station:pageStation, planner:pagePlanner, alerts:pageAlerts, model:pageModel, learn:pageLearn, about:pageAbout}[page||"dashboard"] || pageDashboard)(v, arg && decodeURIComponent(arg));
   bindRun();
   if(changed){ smoothStop(); scrollTo(0,0); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); }
 }
@@ -679,7 +715,7 @@ function skyPhase(){
   const phase=(h<rise-.6||h>set+.6)?"night":(Math.abs(h-rise)<=1.1||Math.abs(h-set)<=1.1)?"dusk":"day";
   return {phase, pal:{night:["#0b1d3a","#183a5e","#2b5d78"],dusk:["#22365c","#7a6e9c","#f0b08f"],day:["#5fb0de","#9fd3ea","#e4f4f1"]}[phase]};
 }
-const PAGE_ICON={station:"station",planner:"plan",alerts:"alert",model:"model",about:"about"};
+const PAGE_ICON={station:"station",planner:"plan",alerts:"alert",model:"model",learn:"learn",about:"about"};
 // Each page gets its own banner scene, all in the same calm style.
 const HZ={Good:"rgba(0,0,0,0)",Satisfactory:"rgba(214,226,170,.16)",Moderate:"rgba(236,198,110,.26)",Poor:"rgba(232,150,80,.36)","Very Poor":"rgba(205,95,70,.44)",Severe:"rgba(150,60,50,.52)"};
 function sceneStations(W,H){
@@ -745,7 +781,7 @@ function sceneAbout(W,H){
 }
 function head(title, sub, right="", cat=null, below=""){
   const W=1200, H=160, page=(location.hash.slice(2).split("/")[0])||"dashboard";
-  const sc=({station:sceneStations,planner:scenePlanner,alerts:sceneAlerts,model:sceneModel,about:sceneAbout}[page]||sceneModel)(W,H);
+  const sc=({station:sceneStations,planner:scenePlanner,alerts:sceneAlerts,model:sceneModel,learn:sceneLearn,about:sceneAbout}[page]||sceneModel)(W,H);
   const icon=ICONS[PAGE_ICON[page]]||ICONS.dash;
   const L=l2();
   return `<section class="phero ${right?"has-right":""}"><div class="bg" style="background:${sc.bg}"></div>${L?`<div class="wordmark" lang="${lang2()}">${L.word[page]||""}</div>`:""}
@@ -1315,12 +1351,125 @@ async function pageModel(v){
   $("feat").innerHTML=!tf.length?`<p class="small muted">Not available with the built-in engine; install LightGBM to see this.</p>`:tf.map(([k,val])=>`<div style="display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;margin:6px 0;font-size:13px"><span>${esc(NAMES[k]||k)}</span><div class="bar"><i style="left:0;width:${val/fm*100}%;background:#0f6e6e"></i></div></div>`).join("");
 }
 
+
+/* ------------------------------------------------------------------ how it works (learning roadmap) */
+function sceneLearn(W,H){
+  // a winding path with seven stops, like the roadmap below
+  const pts=[[620,120],[700,60],[790,110],[880,55],[970,105],[1060,50],[1150,95]];
+  let d=`M${pts[0][0]},${pts[0][1]}`; for(let i=1;i<pts.length;i++){ const [x0,y0]=pts[i-1],[x1,y1]=pts[i]; d+=` C${x0+45},${y0} ${x1-45},${y1} ${x1},${y1}`; }
+  let g=`<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+  pts.forEach(([x,y],i)=>{ g+=`<circle cx="${x}" cy="${y}" r="13" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${i+1}</text>`; });
+  return {bg:"linear-gradient(115deg,#1b2f45 0%,#22506a 55%,#2f7a7a 100%)", g};
+}
+function learnFacts(){
+  const st=S.stations||[], off=S.offline||[], e=S.acc||{}, m=e.model||{}, ok=st.length>0;
+  const worst=ok?st[0]:null, best=ok?st[st.length-1]:null, now=st.filter(x=>x.now_pm25!=null);
+  const avg=now.length?Math.round(now.reduce((a,x)=>a+x.now_pm25,0)/now.length):null;
+  return {st,off,e,m,ok,worst,best,avg,upd:S.status&&S.status.forecast_updated};
+}
+function pageLearn(v){
+  const F=learnFacts(), e=F.e, m=F.m;
+  const fmt=n=>n==null?"–":Number(n).toLocaleString("en-IN");
+  const STOPS=[
+   {k:"collect",t:"Collect the data",kick:"Every refresh, about 10 seconds",
+    body:"VayuVaani starts by gathering three kinds of public data for Bengaluru. Hourly PM2.5 and PM10 readings come from the CPCB and KSPCB monitoring stations through OpenAQ. The weather, both what has happened and the 48-hour forecast, comes from Open-Meteo. Satellite fire detections around Karnataka come from NASA FIRMS, because crop and garbage burning can push PM2.5 up.",
+    live:F.ok?`${F.st.length} station${F.st.length>1?"s are":" is"} reporting right now${F.off.length?`, and ${F.off.length} ${F.off.length>1?"are":"is"} offline (no reading in the last 6 hours)`:""}. Last update: ${esc(F.upd||"–")}.`:"Run a forecast to see live numbers here.",
+    tags:["OpenAQ API","Open-Meteo API","NASA FIRMS","Python requests","Parallel downloads"],
+    say:"We pull <em>free public data</em> every hour: station readings, weather and satellite fires.",
+    more:["The downloads run in parallel and retry automatically if a server is slow or briefly down.","Only stations with a reading in the last 6 hours are forecast, so stale data never drives a forecast."]},
+   {k:"clean",t:"Clean it",kick:"Bad data makes bad forecasts",
+    body:"Real sensor data is messy. Stations sometimes report impossible values, get stuck on one number, or jump suddenly for one hour. VayuVaani removes these readings, lines every source up on the same hourly clock, and fills short gaps of up to 3 hours.",
+    live:F.avg!=null?`After cleaning, the average PM2.5 across reporting stations right now is <b>${F.avg} µg/m³</b>.`:"Live numbers appear once a forecast has run.",
+    tags:["pandas","Outlier rules","Hourly alignment","Gap filling"],
+    say:"Before learning anything, we <em>clean</em> the sensor data so errors don't teach the model wrong patterns.",
+    more:["Impossible readings (negative, or far above any real level) are dropped.","A value repeated for many hours in a row is treated as a stuck sensor.","Gaps longer than 3 hours are left empty rather than guessed."]},
+   {k:"features",t:"Turn it into clues (features)",kick:"What the model looks at",
+    body:"A model can't read raw data directly, so we turn it into clues called features. For every station and every hour these include: PM2.5 now and its averages over the last 3, 6 and 24 hours, whether it is rising or falling, the forecast wind speed and direction, rain, humidity and temperature, the hour of the day, weekday or weekend, the season, recent nearby fires and festival days.",
+    live:"These clues are rebuilt for every station on every refresh, from the newest readings and the newest weather forecast.",
+    tags:["Lag features","Rolling averages","Weather forecast","Time of day","Fires","Festivals"],
+    say:"Each forecast is based on <em>clues</em>: recent pollution, upcoming wind and rain, the time of day and nearby fires.",
+    more:["Wind and rain matter most after recent pollution: wind spreads pollution out and rain washes it out of the air.","Time of day captures rush-hour traffic and the low night-time air layer that traps pollution."]},
+   {k:"learn",t:"Learn from history",kick:"LightGBM, gradient-boosted decision trees",
+    body:"The model is LightGBM. It builds hundreds of small decision trees one after another, and each new tree fixes the mistakes of the ones before it. It learned from years of past Bengaluru data how these clues lead to PM2.5 one to 48 hours later. Instead of the raw value, it predicts how much PM2.5 will change from the current reading, which keeps it stable across very different stations.",
+    live:e.train_rows?`Trained on <b>${fmt(e.train_rows)}</b> past examples (data up to ${esc(String(e.train_until||"").slice(0,10))}), then retrained on all <b>${fmt(e.final_model_rows||e.train_rows)}</b> for the live model.`:"Training details appear once the model is built.",
+    tags:["LightGBM","Gradient boosting","Decision trees","Relative target","scikit-learn"],
+    say:"LightGBM is a <em>team of small decision trees</em>, each one correcting the last, trained on years of Bengaluru data.",
+    more:["Why LightGBM: it is fast, works well on tabular data like this, and runs comfortably on an ordinary laptop.","We also tried a simple baseline, \"tomorrow will be the same as now\" (persistence), to prove the model adds value."]},
+   {k:"range",t:"Give a range, not just a number",kick:"Quantile regression and calibration",
+    body:"No forecast is perfect, so VayuVaani is honest about how sure it is. It trains five models, one for each quantile, so every hour gets a likely value plus a low and a high estimate. The range is then calibrated using past errors, so that the 80% range really contains the true value about 80% of the time. The range is wider further ahead, because the future is less certain.",
+    live:e.interval_coverage!=null?`On the 60-day test the raw 80% range covered ${pct(e.interval_coverage)} of real values, so the live app widens it by ${Math.round((e.live_range_widen||0)*100)}% to stay honest.`:"Coverage numbers appear once the model is evaluated.",
+    tags:["Quantile regression","5 quantiles","Conformal calibration","Chance of Poor air"],
+    say:"Every forecast comes with a <em>range</em>, so people know how much to trust it.",
+    more:["The same quantiles give the chance that an hour will reach Poor or worse, which drives the alerts."]},
+   {k:"explain",t:"Explain why",kick:"SHAP values",
+    body:"People trust a forecast more when they know the reason. For each forecast VayuVaani uses SHAP, a standard method that measures how much each clue pushed the number up or down. These are turned into plain sentences like \"Low wind is letting pollution build up\", along with what-if scenarios such as \"if it rains\".",
+    live:F.ok?`Open any station on the Stations page to see its reasons: right now the worst forecast is at <b>${esc(shortName(F.worst.name))}</b>.`:"Explanations appear on each station's page.",
+    tags:["SHAP (TreeSHAP)","Plain-language reasons","What-if scenarios"],
+    say:"We don't just predict, we <em>explain</em>: each forecast lists what is pushing pollution up or down.",
+    more:["SHAP comes from game theory: it fairly splits the forecast among all the clues that produced it."]},
+   {k:"deliver",t:"Turn it into action",kick:"Dashboard, planner and alerts",
+    body:"Finally, the numbers become something people can use. PM2.5 is converted to the CPCB AQI categories from Good to Severe. The app shows the next 48 hours for the city and each station, finds the cleanest hours to be outside, and writes health advice for children, elderly people, people with asthma and outdoor workers, in English, Kannada or Hindi, which it can also read aloud.",
+    live:F.ok?`Next 24 hours: cleanest at <b>${esc(shortName(F.best.name))}</b> (${r0(F.best.peak.q50)} µg/m³ at worst), most polluted at <b>${esc(shortName(F.worst.name))}</b> (${r0(F.worst.peak.q50)} µg/m³, ${esc(F.worst.peak.category)}).`:"Your live summary appears on Today's air.",
+    tags:["CPCB AQI","Health advice by group","Kannada · Hindi · English","Voice (gTTS)","Desktop + web app"],
+    say:"The forecast becomes <em>advice people can act on</em>, in their own language.",
+    more:["The desktop app updates itself on open and every 30 minutes; the web version updates every hour.","Graphics adapt to each computer (High, Medium or Low) so it runs smoothly on low-end PCs too."]},
+  ];
+  const acc=m.mae?`It has been tested on ${fmt(e.rows)} forecasts it never saw while learning: average error ${m.mae.toFixed(1)} µg/m³, ${Math.round(e.skill_vs_persistence*100)}% better than assuming the air stays the same, with the AQI category right ${pct(e.category_accuracy)} of the time.`:"";
+  v.innerHTML=head("How VayuVaani works","From raw sensor data to advice you can act on, in seven steps.")+`
+  <div class="card" style="margin-bottom:16px"><h3>The 60-second version</h3>
+    <p class="pitch">Most people find out the air is bad only after they've breathed it. VayuVaani <b>collects</b> hourly pollution, weather and fire data for Bengaluru, <b>cleans</b> it, and turns it into <b>clues</b>. A <b>LightGBM</b> model that learned from years of history forecasts PM2.5 for every station 48 hours ahead, with a <b>range</b> showing how sure it is and the <b>reasons</b> behind it. Finally it turns that into <b>health advice</b> for the people most at risk, in English, Kannada or Hindi. ${acc}</p></div>
+  <div class="rmjump" id="rmJump">${STOPS.map((x,i)=>`<button data-i="${i}">${i+1}. ${x.t.split(" (")[0]}</button>`).join("")}</div>
+  <div class="rm" id="rm"><div class="fill" id="rmFill"></div>
+  ${STOPS.map((x,i)=>`<div class="stop" id="stop${i}"><div class="n">${i+1}</div><div class="card">
+    <h3>${x.t}</h3><p class="kick">${x.kick}</p>
+    <p class="body">${x.body}</p>
+    <div class="live"><b class="l">Live in your app</b>${x.live}</div>
+    <div class="tags">${x.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+    <p class="say">In one line: ${x.say}</p>
+    <details><summary>More detail</summary><ul>${x.more.map(t=>`<li>${t}</li>`).join("")}</ul></details>
+  </div></div>`).join("")}</div>
+  <div class="row r2">
+    <div class="card"><h3>Project roadmap</h3><p class="sub">What is built, and what comes next.</p>
+      ${[["done","Phase 1: Data pipeline","Hourly station readings, weather and fire data, cleaned and aligned."],
+         ["done","Phase 2: Forecasting model","LightGBM quantile models, calibrated ranges, tested against persistence."],
+         ["done","Phase 3: Explanations and advice","SHAP reasons, what-if scenarios, advice for each group in three languages with voice."],
+         ["done","Phase 4: Desktop and web app","Self-updating desktop app with graphics tiers, plus an hourly web version for phones."],
+         ["next","Phase 5: Every ward","Estimate air for wards without a station from nearby stations (kriging) and land use."],
+         ["next","Phase 6: SMS and missed-call alerts","Alerts by ward and language for people without smartphones; citizen pollution reports."]]
+        .map(([s,t,d])=>`<div class="phase"><span class="st ${s}">${s==="done"?"Built":"Next"}</span><div><b>${t}</b><span class="d">${d}</span></div></div>`).join("")}</div>
+    <div class="card"><h3>Words to know</h3><p class="sub">Short definitions for the terms used in the app.</p><div class="gloss">
+      <div><b>PM2.5</b>Particles 2.5 micrometres or smaller, about 30 times thinner than a hair. They reach deep into the lungs and blood.</div>
+      <div><b>µg/m³</b>Micrograms of particles in one cubic metre of air. The unit for PM2.5.</div>
+      <div><b>AQI</b>Air Quality Index: converts pollutant levels to a 0–500 scale with six categories, Good to Severe (CPCB).</div>
+      <div><b>Station</b>A government monitor (CPCB or KSPCB) that measures the air every hour.</div>
+      <div><b>Ward</b>The smallest local-government area of the city. Ward-level estimates are the next phase.</div>
+      <div><b>Persistence</b>The simplest forecast: "it will stay the same". The baseline VayuVaani must beat.</div>
+      <div><b>MAE</b>Mean absolute error: the average size of the forecast's mistake, in µg/m³. Lower is better.</div>
+      <div><b>Quantile</b>A cut-off in the possible outcomes. The 10% and 90% quantiles give the low and high ends of the range.</div>
+      <div><b>SHAP</b>A method that measures how much each input pushed one forecast up or down.</div>
+      <div><b>LightGBM</b>A fast machine-learning library that builds many small decision trees, each correcting the last.</div>
+    </div></div>
+  </div>`;
+  bindLearn();
+}
+function bindLearn(){
+  const stops=[...document.querySelectorAll(".stop")], fill=$("rmFill"), rm=$("rm"), jump=[...document.querySelectorAll("#rmJump button")];
+  jump.forEach(b=>b.onclick=()=>{ const el=$("stop"+b.dataset.i); if(el) window.scrollTo({top:el.getBoundingClientRect().top+scrollY-90,behavior:quality()==="low"?"auto":"smooth"}); });
+  const upd=()=>{ if(!$("rm")) { removeEventListener("scroll",upd); return; }
+    const mid=innerHeight*.45; let here=-1;
+    stops.forEach((s,i)=>{ const r=s.getBoundingClientRect(); if(r.top<mid) here=i; s.classList.toggle("seen", r.top<mid); });
+    stops.forEach((s,i)=>s.classList.toggle("here", i===here));
+    jump.forEach((b,i)=>b.classList.toggle("on", i===here));
+    const rr=rm.getBoundingClientRect(); fill.style.height=Math.max(0,Math.min(rr.height-16, mid-rr.top))+"px"; };
+  addEventListener("scroll",upd,{passive:true}); upd();
+}
+
 /* ------------------------------------------------------------------ about */
 function pageAbout(v){
   v.innerHTML=head("About VayuVaani","Ward-Level Air Quality Forecasting and Multilingual Health Alert System")+`
   <div class="row r2">
     <div class="card"><h3>The problem</h3><p style="line-height:1.55;font-size:14px;margin:6px 0 0">People in Bengaluru usually learn the air is unhealthy only after they've breathed it. AQI apps show one city-wide number, need a smartphone and English, and don't say why pollution is rising or what each group should do. Outdoor workers, children, older people and people with breathing problems get the least useful warnings.</p>
-      <h3 style="margin-top:16px">What VayuVaani does</h3><p style="line-height:1.55;font-size:14px;margin:6px 0 0">It forecasts PM2.5 at every monitoring station 48 hours ahead, gives a likely range and the chance of Poor air, explains the main causes, suggests the cleanest hours to be outside, and turns this into SMS and missed-call voice alerts in Kannada, Hindi and English.</p></div>
+      <h3 style="margin-top:16px">What VayuVaani does</h3><p style="line-height:1.55;font-size:14px;margin:6px 0 0">It forecasts PM2.5 at every monitoring station 48 hours ahead, gives a likely range and the chance of Poor air, explains the main causes, suggests the cleanest hours to be outside, and turns this into health alerts, written and spoken, in Kannada, Hindi and English. SMS and missed-call alerts are the next phase.</p></div>
     <div class="card"><h3>Project</h3><p class="sub">Societal Based Mini Project, 24CSE57, Semester V, Sep–Dec 2026</p>
       <div class="team"><div><b>Nishant Chakravarthy</b><span class="small muted">Student, CSE Section C</span></div><div><b>Nithin M</b><span class="small muted">Student, CSE Section C</span></div><div><b>Ms. Hitaishi H K</b><span class="small muted">Guide</span></div></div>
       <p class="small muted" style="margin-top:12px">Department of Computer Science and Engineering, New Horizon College of Engineering, Bengaluru.</p>

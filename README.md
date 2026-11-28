@@ -94,6 +94,8 @@ Outputs:
 
 ## How it works
 
+New to the project? Start with the **How it works** page in the app, or read [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): a seven-step guide with the project roadmap and key terms.
+
 | Stage | File | What it does |
 |---|---|---|
 | Collect | `sources/openaq.py` | Finds PM2.5 monitors in the city box and downloads hourly PM2.5/PM10. OpenAQ carries the CPCB/KSPCB stations. |
