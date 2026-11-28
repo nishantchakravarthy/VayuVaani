@@ -14,8 +14,8 @@ Tested on 65,174 forecasts it never saw while learning: average error 10.6 µg/m
 |---|---|---|---|
 | 1. Collect | Hourly PM2.5/PM10 from CPCB and KSPCB stations (OpenAQ), weather history and forecasts (Open-Meteo), satellite fires (NASA FIRMS) | OpenAQ API, Open-Meteo API, NASA FIRMS, requests | `src/vayuvaani/sources/` |
 | 2. Clean | Drop impossible, stuck and spike readings; align every source on the same hourly clock; fill gaps up to 3 hours | pandas | `src/vayuvaani/pipeline.py` |
-| 3. Features | Turn data into clues: PM2.5 now and its 3, 6 and 24-hour averages, trend, wind, rain, humidity, temperature, hour, weekday, season, fires, festivals | pandas, NumPy | `src/vayuvaani/features.py` |
-| 4. Learn | LightGBM builds hundreds of small decision trees, each correcting the last; it predicts the change from the current reading | LightGBM, scikit-learn | `src/vayuvaani/model.py` |
+| 3. Features | Turn data into clues: PM2.5 now and its 3, 6 and 24-hour averages, trend, wind, rain, humidity, temperature, hour, weekday, season, fires, festivals (46 clues) | pandas, NumPy | `src/vayuvaani/features.py` |
+| 4. Learn | LightGBM builds up to 600 small decision trees per model, each correcting the last; it predicts the change from the current reading | LightGBM, scikit-learn | `src/vayuvaani/model.py` |
 | 5. Range | Five quantile models give a likely value with a low and high estimate; calibration on past errors keeps the 80% range honest | Quantile regression, conformal calibration | `src/vayuvaani/model.py` |
 | 6. Explain | SHAP measures how much each clue pushed a forecast up or down, turned into plain sentences and what-if scenarios | SHAP (LightGBM TreeSHAP) | `src/vayuvaani/explain.py` |
 | 7. Act | PM2.5 to CPCB AQI categories, 48-hour city and station views, cleanest hours outside, advice for each group in three languages, read aloud | HTML, CSS, JavaScript, gTTS | `src/vayuvaani/app/` |

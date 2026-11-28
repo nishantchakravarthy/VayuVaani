@@ -406,6 +406,32 @@ footer{font-size:12px;color:var(--faint);margin-top:26px;line-height:1.5}
 @media (max-width:1100px){.r-hero,.r-map,.r2{grid-template-columns:1fr}.r4{grid-template-columns:1fr 1fr}.advice{grid-template-columns:1fr 1fr}.steps-h{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.r3{grid-template-columns:1fr}}
 
+.stop .grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.viz{border:1px solid var(--line);border-radius:10px;padding:12px 14px 10px;background:var(--bg)}
+.viz svg{width:100%;display:block;overflow:visible}
+.viz svg text{font-size:11px;fill:var(--muted)}
+.viz svg .tk{fill:var(--ink);font-weight:650}
+.viz .cap{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.45}
+.viz .vt{font-size:12.5px;font-weight:650;margin:0 0 6px;color:var(--ink)}
+.lflow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:14px 0 4px}
+.lflow button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.lflow button:not(:last-child)::after{content:"";position:absolute;top:22px;z-index:0;left:calc(50% + 26px);right:calc(-50% + 26px);height:2px;background:linear-gradient(90deg,var(--teal-2),var(--line))}
+.lflow .fic{width:44px;height:44px;flex:none;align-self:center;box-sizing:border-box;border-radius:12px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-2);border:1px solid var(--line);transition:transform .2s,background .2s}
+.lflow .fic svg{width:22px;height:22px}
+.lflow button:hover .fic{transform:translateY(-2px);background:var(--teal);color:#fff}
+.lflow span{font-size:12px;font-weight:600;text-align:center;line-height:1.25}
+.lflow small{font-size:11px;color:var(--muted);text-align:center;line-height:1.3;max-width:13ch}
+.qa details{border-bottom:1px solid var(--line);padding:10px 0}
+.qa details:last-child{border-bottom:0}
+.qa summary{cursor:pointer;font-weight:650;font-size:14.5px;list-style:none;display:flex;gap:10px;align-items:baseline}
+.qa summary::before{content:"+";color:var(--teal-2);font-weight:700;width:12px;flex:none}
+.qa details[open] summary::before{content:"–"}
+.qa p{margin:6px 0 0 22px;font-size:14px;line-height:1.6;color:var(--ink)}
+.advgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.advgrid div{font-size:12px;line-height:1.4;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--card)}
+.advgrid b{display:block;font-size:12px}
+@media (max-width:1100px){.stop .grid2{grid-template-columns:1fr}}
+@media (max-width:760px){.viz svg text{font-size:15px}.lflow{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.lflow button::after{display:none}.lflow small{max-width:none}.advgrid{grid-template-columns:1fr}}
 /* How it works: a learning roadmap */
 .rm{position:relative;margin:4px 0 18px;padding-left:58px}
 .rm::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:2px;background:var(--line)}
@@ -438,7 +464,7 @@ footer{font-size:12px;color:var(--faint);margin-top:26px;line-height:1.5}
 .gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 22px}
 .gloss div{font-size:13.5px;line-height:1.5}.gloss b{display:block;font-size:14px}
 .pitch{font-size:15.5px;line-height:1.65;margin:0}
-@media (max-width:760px){.rm{padding-left:46px}.rm::before,.rm .fill{left:16px}.stop .n{left:-46px;width:34px;height:34px;font-size:14px}.gloss{grid-template-columns:1fr}.phase{grid-template-columns:1fr;gap:6px}.rmjump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.rmjump button{flex:none}}
+@media (max-width:760px){.rm{padding-left:46px}.rm::before,.rm .fill{left:16px}.stop .n{left:-46px;width:34px;height:34px;font-size:14px}.gloss{grid-template-columns:1fr}.phase{grid-template-columns:1fr;gap:6px}.rmjump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rmjump button{flex:none}}
 html[data-q=low] .rm .fill,html[data-q=low] .stop .n{transition:none}
 </style>
 </head>
@@ -1361,6 +1387,94 @@ function sceneLearn(W,H){
   pts.forEach(([x,y],i)=>{ g+=`<circle cx="${x}" cy="${y}" r="13" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${i+1}</text>`; });
   return {bg:"linear-gradient(115deg,#1b2f45 0%,#22506a 55%,#2f7a7a 100%)", g};
 }
+
+const LICON={
+ collect:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
+ clean:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18l-7 8v6l-4-2v-4z"/></svg>',
+ features:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>',
+ learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4.5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="3.5" cy="19.5" r="1.6"/><circle cx="9" cy="19.5" r="1.6"/><path d="M11 6.2 7 10.4M13 6.2l4 4.2M5.2 13.8 4 18M6.8 13.8 8.4 18"/></svg>',
+ range:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c4-1 6-6 9-6s5 3 9 2M3 13c4-3 6-8 9-8s5 5 9 4M3 20c4 0 6-3 9-3s5 1 9 0"/></svg>',
+ explain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12h8M12 12V5M12 12H6M12 12v6"/><rect x="12" y="10.5" width="8" height="3" rx="1" fill="currentColor" opacity=".25"/><rect x="6" y="15" width="6" height="3" rx="1" fill="currentColor" opacity=".25"/></svg>',
+ deliver:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 16V11a6 6 0 0 0-12 0v5l-2 3h16zM10 21h4"/></svg>',
+};
+// one small diagram per step; real data where the app has it, clearly labelled illustrations where it doesn't
+function vizCollect(F){
+  const W=420,H=190, src=[["OpenAQ","Stations, hourly"],["Open-Meteo","Weather + forecast"],["NASA FIRMS","Fire hotspots"]];
+  let g=""; src.forEach(([a,b],i)=>{ const y=18+i*58;
+    g+=`<rect x="4" y="${y}" width="170" height="46" rx="9" fill="var(--card)" stroke="var(--line)"/><text x="16" y="${y+19}" class="tk">${a}</text><text x="16" y="${y+35}">${b}</text>`;
+    g+=`<path d="M174 ${y+23} C230 ${y+23},230 95,280 95" fill="none" stroke="var(--teal-2)" stroke-width="2" stroke-dasharray="4 4"/>`; });
+  g+=`<rect x="280" y="62" width="134" height="66" rx="12" fill="var(--teal)" /><text x="347" y="90" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:13px">VayuVaani</text><text x="347" y="108" text-anchor="middle" style="fill:#fff;opacity:.85">${F.ok?`${F.st.length} live stations`:"data hub"}</text>`;
+  return `<div class="viz"><p class="vt">Three free public sources</p><svg viewBox="0 0 ${W} ${H}">${g}</svg><p class="cap">Downloaded in parallel on every refresh, with automatic retries.</p></div>`;
+}
+function vizClean(){
+  // illustration: a raw sensor series with a spike, a stuck stretch and a gap, and the cleaned line
+  const raw=[42,45,44,48,210,50,52,52,52,52,52,52,52,55,null,null,61,58,54,50,47,45,46,44];
+  const clean=[42,45,44,48,null,50,null,null,null,null,null,null,null,55,57,59,61,58,54,50,47,45,46,44];
+  const W=420,H=170,L=30,R=8,T=12,B=24, n=raw.length, X=i=>L+i*(W-L-R)/(n-1), Y=v=>T+(1-Math.min(v,80)/80)*(H-T-B);
+  const path=a=>{ let d="",pen=false; a.forEach((v,i)=>{ if(v==null){pen=false;return;} d+=(pen?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1); pen=true; }); return d; };
+  let g=""; [0,40,80].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+  g+=`<path d="${path(raw.map(v=>v==null?null:Math.min(v,80)))}" fill="none" stroke="#c63b35" stroke-width="1.6" stroke-dasharray="3 3" opacity=".8"/>`;
+  g+=`<path d="${path(clean)}" fill="none" stroke="var(--teal-2)" stroke-width="2.6"/>`;
+  g+=`<circle cx="${X(4)}" cy="${Y(80)}" r="4" fill="#c63b35"/><text x="${X(4)+8}" y="${Y(80)+4}" style="fill:#c63b35">spike (210) removed</text>`;
+  g+=`<text x="${X(9)}" y="${Y(52)-8}" text-anchor="middle" style="fill:#c63b35">stuck sensor removed</text>`;
+  g+=`<text x="${X(14.5)}" y="${Y(57)+20}" text-anchor="middle" style="fill:var(--teal-2)">short gap filled</text>`;
+  g+=`<text x="${L}" y="${H-6}">24 hours</text>`;
+  return `<div class="viz"><p class="vt">Raw vs cleaned (illustration)</p><svg viewBox="0 0 ${W} ${H}">${g}</svg><p class="cap"><span style="color:#c63b35">Dashed red</span>: what the sensor sent. <span style="color:var(--teal-2)">Green</span>: what the model learns from.</p></div>`;
+}
+function vizFeatures(F){
+  const s=F.worst, w=(S.live&&S.live.weather)||{};
+  const now=s&&s.now_pm25!=null?r0(s.now_pm25)+" µg/m³":"–";
+  const cl=[["Recent pollution",`PM2.5 now ${now}`],["Trend","rising or falling?"],["Wind",w.wind!=null?`${r0(w.wind)} km/h now`:"speed + direction"],["Rain",w.rain!=null?`${w.rain} mm now`:"washes air clean"],["Humidity",w.rh!=null?`${r0(w.rh)}%`:"traps particles"],["Time of day",new Date().toLocaleTimeString("en-IN",{hour:"numeric",hour12:true})],["Weekday / weekend",["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date().getDay()]],["Fires nearby","last 3 days"],["Festivals","Diwali, etc."]];
+  return `<div class="viz"><p class="vt">Clues for ${s?esc(shortName(s.name)):"a station"}, right now</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${cl.map(([a,b])=>`<div style="border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:var(--card)"><b style="display:block;font-size:12px">${a}</b><span style="font-size:11.5px;color:var(--muted)">${b}</span></div>`).join("")}</div><p class="cap">46 numbers like these go into every single forecast.</p></div>`;
+}
+function vizLearn(F){
+  const e=F.e, m=e.model||{}, pe=e.persistence||{};
+  const W=420,H=150; let g="";
+  // three tiny trees adding up
+  [0,1,2].forEach(k=>{ const x=20+k*100;
+    g+=`<circle cx="${x+30}" cy="22" r="7" fill="var(--teal-2)"/><line x1="${x+30}" y1="29" x2="${x+12}" y2="52" stroke="var(--line)" stroke-width="2"/><line x1="${x+30}" y1="29" x2="${x+48}" y2="52" stroke="var(--line)" stroke-width="2"/>`+
+       `<circle cx="${x+12}" cy="58" r="6" fill="var(--teal-soft)" stroke="var(--teal-2)"/><circle cx="${x+48}" cy="58" r="6" fill="var(--teal-soft)" stroke="var(--teal-2)"/><text x="${x+30}" y="84" text-anchor="middle">tree ${k===2?"600":k+1}</text>`;
+    if(k<2) g+=`<text x="${x+80}" y="46" text-anchor="middle" class="tk" style="font-size:16px">${k===1?"…":"+"}</text>`; });
+  g+=`<text x="330" y="46" class="tk" style="font-size:16px">=</text><rect x="348" y="26" width="68" height="34" rx="8" fill="var(--teal)"/><text x="382" y="47" text-anchor="middle" style="fill:#fff;font-weight:700">forecast</text>`;
+  if(m.mae&&pe.mae){ const mx=Math.max(m.mae,pe.mae), bw=v=>v/mx*250;
+    g+=`<text x="4" y="112">"Stays the same"</text><rect x="110" y="102" width="${bw(pe.mae)}" height="13" rx="3" fill="#c9a227"/><text x="${116+bw(pe.mae)}" y="113" class="tk">${pe.mae.toFixed(1)}</text>`;
+    g+=`<text x="4" y="138">VayuVaani</text><rect x="110" y="128" width="${bw(m.mae)}" height="13" rx="3" fill="var(--teal-2)"/><text x="${116+bw(m.mae)}" y="139" class="tk">${m.mae.toFixed(1)}</text>`; }
+  return `<div class="viz"><p class="vt">Many small trees, each fixing the last</p><svg viewBox="0 0 ${W} ${H}">${g}</svg><p class="cap">${m.mae?`Average error on the 60-day test, µg/m³ (lower is better): ${Math.round(e.skill_vs_persistence*100)}% better than the simple guess.`:"Each tree learns from the mistakes of the trees before it."}</p></div>`;
+}
+function vizRange(F){
+  const s=F.worst; if(!s||!s.hours||!s.hours.length) return "";
+  const h=s.hours.slice(0,48), W=420,H=180,L=32,R=8,T=10,B=24, n=h.length;
+  const mx=Math.max(...h.map(x=>x.q90))*1.1||50, X=i=>L+i*(W-L-R)/(n-1), Y=v=>T+(1-v/mx)*(H-T-B);
+  let g=""; const step=mx>150?50:mx>60?20:10; for(let v=0;v<=mx;v+=step) g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  g+=`<path d="${h.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(x.q90).toFixed(1)).join("")}${h.map((x,i)=>"L"+X(n-1-i).toFixed(1)+","+Y(h[n-1-i].q10).toFixed(1)).join("")}Z" fill="var(--teal-2)" opacity=".18"/>`;
+  g+=`<path d="${h.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(x.q50).toFixed(1)).join("")}" fill="none" stroke="var(--teal-2)" stroke-width="2.4"/>`;
+  [0,12,24,36,47].filter(i=>i<n).forEach(i=>g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${i===0?"now":"+"+(i+1)+"h"}</text>`);
+  const a=h[0], z=h[n-1];
+  g+=`<text x="${X(n-1)-4}" y="${Y(z.q90)-6}" text-anchor="end">range ${r0(z.q10)}–${r0(z.q90)}</text>`;
+  return `<div class="viz"><p class="vt">Live forecast for ${esc(shortName(s.name))}</p><svg viewBox="0 0 ${W} ${H}">${g}</svg><p class="cap">Line: likely value. Shaded band: the 80% range. It is ${r0(a.q90-a.q10)} µg/m³ wide in the first hour and ${r0(z.q90-z.q10)} wide at 48 hours, because the further future is less certain.</p></div>`;
+}
+function vizExplainShell(F){ return `<div class="viz" id="vizExplain"><p class="vt">Why ${F.ok?esc(shortName(F.worst.name)):"this station"} looks the way it does</p><p class="cap">Loading the live explanation…</p></div>`; }
+async function fillExplain(F){
+  const box=$("vizExplain"); if(!box||!F.ok) { if(box) box.querySelector(".cap").textContent="Explanations appear once a forecast has run."; return; }
+  const s=F.worst; let e;
+  try{ e=S.explain[s.id]||(S.explain[s.id]=await api("/api/explain?station="+encodeURIComponent(s.id))); }catch(x){ e={error:1}; }
+  if(!$("vizExplain")) return;
+  if(!e||e.error||!e.drivers||!e.drivers.length){ box.querySelector(".cap").textContent="The live explanation isn't available right now; open a station page to try again."; return; }
+  const d=e.drivers.slice(0,5), mx=Math.max(20,...d.map(x=>Math.abs(x.effect_pct)));
+  box.innerHTML=`<p class="vt">Why ${esc(shortName(s.name))} looks the way it does</p>`+d.map(x=>{ const w=Math.abs(x.effect_pct)/mx*50, up=x.effect_pct>0;
+    return `<div style="display:grid;grid-template-columns:150px 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:12.5px"><span>${esc(x.factor)}</span><div class="bar"><i style="${up?`left:50%;width:${w}%;background:#e0691f`:`right:50%;width:${w}%;background:#2b8150`}"></i><i style="left:50%;width:1px;background:#9aa8b1"></i></div><b style="text-align:right;color:${up?"#b3541a":"#2a7a4b"}">${up?"+":""}${x.effect_pct}%</b></div>`; }).join("")+
+    `<p class="cap">For ${fmtT(e.target_time)}. <span style="color:#b3541a">Orange</span> pushes PM2.5 up, <span style="color:#2a7a4b">green</span> pulls it down, compared with ${esc(e.baseline||"a typical hour")}. Top reason: ${esc(d[0].text)}</p>`;
+}
+function vizDeliver(F){
+  const pm=F.avg, W=420,H=70, L=4,R=4, mx=300, X=v=>L+Math.min(v,mx)/mx*(W-L-R);
+  let g=""; CATS.forEach((c,i)=>{ const a=PM_EDGES[i], b=Math.min(PM_EDGES[i+1],mx); if(a>=mx) return; g+=`<rect x="${X(a)}" y="18" width="${X(b)-X(a)}" height="16" fill="${c.hex}"/>`; if(i<5) g+=`<text x="${(X(a)+X(b))/2}" y="50" text-anchor="middle" style="font-size:10px">${c.name==="Satisfactory"?"Satisf.":c.name}</text>`; });
+  if(pm!=null) g+=`<path d="M${X(pm)-6},4 L${X(pm)+6},4 L${X(pm)},15Z" fill="var(--ink)"/><text x="${X(pm)+10}" y="12" class="tk">now ${pm} µg/m³</text>`;
+  g+=`<text x="${L}" y="66">0</text><text x="${X(120)}" y="66" text-anchor="middle">120</text><text x="${W-R}" y="66" text-anchor="end">300 µg/m³</text>`;
+  const cat=pm!=null?catOfPm(pm).name:"Good", adv=ADVICE[cat]||ADVICE.Good;
+  return `<div class="viz"><p class="vt">From a number to advice</p><svg viewBox="0 0 ${W} ${H}">${g}</svg>
+    <div class="advgrid">${GROUPS.map((gr,i)=>`<div><b>${esc(gr.name)}</b>${esc(adv[i])}</div>`).join("")}</div>
+    <p class="cap">Today's city average is ${esc(cat)}, so this is the advice each group sees. Available in English, Kannada and Hindi, and read aloud.</p></div>`;
+}
 function learnFacts(){
   const st=S.stations||[], off=S.offline||[], e=S.acc||{}, m=e.model||{}, ok=st.length>0;
   const worst=ok?st[0]:null, best=ok?st[st.length-1]:null, now=st.filter(x=>x.now_pm25!=null);
@@ -1371,60 +1485,64 @@ function pageLearn(v){
   const F=learnFacts(), e=F.e, m=F.m;
   const fmt=n=>n==null?"–":Number(n).toLocaleString("en-IN");
   const STOPS=[
-   {k:"collect",t:"Collect the data",kick:"Every refresh, about 10 seconds",
+   {k:"collect",viz:vizCollect(F),short:"Collect",sub:"stations, weather, fires",t:"Collect the data",kick:"Every refresh, about 10 seconds",
     body:"VayuVaani starts by gathering three kinds of public data for Bengaluru. Hourly PM2.5 and PM10 readings come from the CPCB and KSPCB monitoring stations through OpenAQ. The weather, both what has happened and the 48-hour forecast, comes from Open-Meteo. Satellite fire detections around Karnataka come from NASA FIRMS, because crop and garbage burning can push PM2.5 up.",
     live:F.ok?`${F.st.length} station${F.st.length>1?"s are":" is"} reporting right now${F.off.length?`, and ${F.off.length} ${F.off.length>1?"are":"is"} offline (no reading in the last 6 hours)`:""}. Last update: ${esc(F.upd||"–")}.`:"Run a forecast to see live numbers here.",
     tags:["OpenAQ API","Open-Meteo API","NASA FIRMS","Python requests","Parallel downloads"],
     say:"We pull <em>free public data</em> every hour: station readings, weather and satellite fires.",
-    more:["The downloads run in parallel and retry automatically if a server is slow or briefly down.","Only stations with a reading in the last 6 hours are forecast, so stale data never drives a forecast."]},
-   {k:"clean",t:"Clean it",kick:"Bad data makes bad forecasts",
+    more:["The downloads run in parallel and retry automatically if a server is slow or briefly down.","Only stations with a reading in the last 6 hours are forecast, so stale data never drives a forecast.","OpenAQ is an open platform that republishes the official CPCB and KSPCB readings with a free API key; NASA FIRMS also needs a free key.","If a source fails, the app keeps the last good forecast and tries again after 15, 30 and then 60 minutes."]},
+   {k:"clean",viz:vizClean(),short:"Clean",sub:"remove bad readings",t:"Clean it",kick:"Bad data makes bad forecasts",
     body:"Real sensor data is messy. Stations sometimes report impossible values, get stuck on one number, or jump suddenly for one hour. VayuVaani removes these readings, lines every source up on the same hourly clock, and fills short gaps of up to 3 hours.",
     live:F.avg!=null?`After cleaning, the average PM2.5 across reporting stations right now is <b>${F.avg} µg/m³</b>.`:"Live numbers appear once a forecast has run.",
     tags:["pandas","Outlier rules","Hourly alignment","Gap filling"],
     say:"Before learning anything, we <em>clean</em> the sensor data so errors don't teach the model wrong patterns.",
-    more:["Impossible readings (negative, or far above any real level) are dropped.","A value repeated for many hours in a row is treated as a stuck sensor.","Gaps longer than 3 hours are left empty rather than guessed."]},
-   {k:"features",t:"Turn it into clues (features)",kick:"What the model looks at",
+    more:["Impossible readings (negative, or far above any real level) are dropped.","A value repeated for many hours in a row is treated as a stuck sensor.","Gaps longer than 3 hours are left empty rather than guessed.","Times are converted to Indian Standard Time so the hour of day means the same thing for every source."]},
+   {k:"features",viz:vizFeatures(F),short:"Clues",sub:"46 per forecast",t:"Turn it into clues (features)",kick:"What the model looks at",
     body:"A model can't read raw data directly, so we turn it into clues called features. For every station and every hour these include: PM2.5 now and its averages over the last 3, 6 and 24 hours, whether it is rising or falling, the forecast wind speed and direction, rain, humidity and temperature, the hour of the day, weekday or weekend, the season, recent nearby fires and festival days.",
     live:"These clues are rebuilt for every station on every refresh, from the newest readings and the newest weather forecast.",
     tags:["Lag features","Rolling averages","Weather forecast","Time of day","Fires","Festivals"],
     say:"Each forecast is based on <em>clues</em>: recent pollution, upcoming wind and rain, the time of day and nearby fires.",
-    more:["Wind and rain matter most after recent pollution: wind spreads pollution out and rain washes it out of the air.","Time of day captures rush-hour traffic and the low night-time air layer that traps pollution."]},
-   {k:"learn",t:"Learn from history",kick:"LightGBM, gradient-boosted decision trees",
-    body:"The model is LightGBM. It builds hundreds of small decision trees one after another, and each new tree fixes the mistakes of the ones before it. It learned from years of past Bengaluru data how these clues lead to PM2.5 one to 48 hours later. Instead of the raw value, it predicts how much PM2.5 will change from the current reading, which keeps it stable across very different stations.",
+    more:["Wind and rain matter most after recent pollution: wind spreads pollution out and rain washes it out of the air.","Time of day captures rush-hour traffic and the low night-time air layer that traps pollution.","For training, the clues use the weather that actually happened; live forecasts use the weather forecast, which adds a little error.","Festival days such as Diwali are included because fireworks cause sharp PM2.5 spikes."]},
+   {k:"learn",viz:vizLearn(F),short:"Learn",sub:"LightGBM model",t:"Learn from history",kick:"LightGBM, gradient-boosted decision trees",
+    body:"The model is LightGBM. It builds up to 600 small decision trees one after another, and each new tree fixes the mistakes of the ones before it. It learned from years of past Bengaluru data how these clues lead to PM2.5 one to 48 hours later. Instead of the raw value, it predicts how much PM2.5 will change from the current reading, which keeps it stable across very different stations.",
     live:e.train_rows?`Trained on <b>${fmt(e.train_rows)}</b> past examples (data up to ${esc(String(e.train_until||"").slice(0,10))}), then retrained on all <b>${fmt(e.final_model_rows||e.train_rows)}</b> for the live model.`:"Training details appear once the model is built.",
     tags:["LightGBM","Gradient boosting","Decision trees","Relative target","scikit-learn"],
     say:"LightGBM is a <em>team of small decision trees</em>, each one correcting the last, trained on years of Bengaluru data.",
-    more:["Why LightGBM: it is fast, works well on tabular data like this, and runs comfortably on an ordinary laptop.","We also tried a simple baseline, \"tomorrow will be the same as now\" (persistence), to prove the model adds value."]},
-   {k:"range",t:"Give a range, not just a number",kick:"Quantile regression and calibration",
+    more:["Why LightGBM: it is fast, works well on tabular data like this, and runs comfortably on an ordinary laptop.","We also tried a simple baseline, \"tomorrow will be the same as now\" (persistence), to prove the model adds value.","The last 60 days were held back as a test set the model never saw, so the accuracy numbers are honest.","One model covers all stations and all 48 lead times; the hours-ahead value is itself one of the clues."]},
+   {k:"range",viz:vizRange(F),short:"Range",sub:"how sure it is",t:"Give a range, not just a number",kick:"Quantile regression and calibration",
     body:"No forecast is perfect, so VayuVaani is honest about how sure it is. It trains five models, one for each quantile, so every hour gets a likely value plus a low and a high estimate. The range is then calibrated using past errors, so that the 80% range really contains the true value about 80% of the time. The range is wider further ahead, because the future is less certain.",
     live:e.interval_coverage!=null?`On the 60-day test the raw 80% range covered ${pct(e.interval_coverage)} of real values, so the live app widens it by ${Math.round((e.live_range_widen||0)*100)}% to stay honest.`:"Coverage numbers appear once the model is evaluated.",
     tags:["Quantile regression","5 quantiles","Conformal calibration","Chance of Poor air"],
     say:"Every forecast comes with a <em>range</em>, so people know how much to trust it.",
-    more:["The same quantiles give the chance that an hour will reach Poor or worse, which drives the alerts."]},
-   {k:"explain",t:"Explain why",kick:"SHAP values",
+    more:["The same quantiles give the chance that an hour will reach Poor or worse, which drives the alerts.","Quantile 0.1 means \"90% of the time the real value is above this\"; quantile 0.9 means \"90% of the time it is below this\". Between them is the 80% range."]},
+   {k:"explain",viz:vizExplainShell(F),short:"Explain",sub:"SHAP reasons",t:"Explain why",kick:"SHAP values",
     body:"People trust a forecast more when they know the reason. For each forecast VayuVaani uses SHAP, a standard method that measures how much each clue pushed the number up or down. These are turned into plain sentences like \"Low wind is letting pollution build up\", along with what-if scenarios such as \"if it rains\".",
     live:F.ok?`Open any station on the Stations page to see its reasons: right now the worst forecast is at <b>${esc(shortName(F.worst.name))}</b>.`:"Explanations appear on each station's page.",
     tags:["SHAP (TreeSHAP)","Plain-language reasons","What-if scenarios"],
     say:"We don't just predict, we <em>explain</em>: each forecast lists what is pushing pollution up or down.",
-    more:["SHAP comes from game theory: it fairly splits the forecast among all the clues that produced it."]},
-   {k:"deliver",t:"Turn it into action",kick:"Dashboard, planner and alerts",
+    more:["SHAP comes from game theory: it fairly splits the forecast among all the clues that produced it.","What-if scenarios rerun the model with changed weather (more wind, rain) to show how much it would help."]},
+   {k:"deliver",viz:vizDeliver(F),short:"Act",sub:"advice and alerts",t:"Turn it into action",kick:"Dashboard, planner and alerts",
     body:"Finally, the numbers become something people can use. PM2.5 is converted to the CPCB AQI categories from Good to Severe. The app shows the next 48 hours for the city and each station, finds the cleanest hours to be outside, and writes health advice for children, elderly people, people with asthma and outdoor workers, in English, Kannada or Hindi, which it can also read aloud.",
     live:F.ok?`Next 24 hours: cleanest at <b>${esc(shortName(F.best.name))}</b> (${r0(F.best.peak.q50)} µg/m³ at worst), most polluted at <b>${esc(shortName(F.worst.name))}</b> (${r0(F.worst.peak.q50)} µg/m³, ${esc(F.worst.peak.category)}).`:"Your live summary appears on Today's air.",
     tags:["CPCB AQI","Health advice by group","Kannada · Hindi · English","Voice (gTTS)","Desktop + web app"],
     say:"The forecast becomes <em>advice people can act on</em>, in their own language.",
-    more:["The desktop app updates itself on open and every 30 minutes; the web version updates every hour.","Graphics adapt to each computer (High, Medium or Low) so it runs smoothly on low-end PCs too."]},
+    more:["The desktop app updates itself on open and every 30 minutes; the web version updates every hour.","Graphics adapt to each computer (High, Medium or Low) so it runs smoothly on low-end PCs too.","AQI here is the PM2.5 sub-index hour by hour; the official AQI uses 24-hour averages of several pollutants."]},
   ];
   const acc=m.mae?`It has been tested on ${fmt(e.rows)} forecasts it never saw while learning: average error ${m.mae.toFixed(1)} µg/m³, ${Math.round(e.skill_vs_persistence*100)}% better than assuming the air stays the same, with the AQI category right ${pct(e.category_accuracy)} of the time.`:"";
   v.innerHTML=head("How VayuVaani works","From raw sensor data to advice you can act on, in seven steps.")+`
   <div class="card" style="margin-bottom:16px"><h3>The 60-second version</h3>
     <p class="pitch">Most people find out the air is bad only after they've breathed it. VayuVaani <b>collects</b> hourly pollution, weather and fire data for Bengaluru, <b>cleans</b> it, and turns it into <b>clues</b>. A <b>LightGBM</b> model that learned from years of history forecasts PM2.5 for every station 48 hours ahead, with a <b>range</b> showing how sure it is and the <b>reasons</b> behind it. Finally it turns that into <b>health advice</b> for the people most at risk, in English, Kannada or Hindi. ${acc}</p></div>
-  <div class="rmjump" id="rmJump">${STOPS.map((x,i)=>`<button data-i="${i}">${i+1}. ${x.t.split(" (")[0]}</button>`).join("")}</div>
+  <div class="card" style="margin-bottom:16px"><h3>The pipeline at a glance</h3><p class="sub">Tap a step to jump to it. Every refresh runs all seven, in about 10 seconds.</p>
+    <div class="lflow" id="rmFlow">${STOPS.map((x,i)=>`<button data-i="${i}"><div class="fic">${LICON[x.k]}</div><span>${i+1}. ${x.short}</span><small>${x.sub}</small></button>`).join("")}</div></div>
+  <div class="rmjump" id="rmJump">${STOPS.map((x,i)=>`<button data-i="${i}">${i+1}. ${x.short}</button>`).join("")}</div>
   <div class="rm" id="rm"><div class="fill" id="rmFill"></div>
   ${STOPS.map((x,i)=>`<div class="stop" id="stop${i}"><div class="n">${i+1}</div><div class="card">
     <h3>${x.t}</h3><p class="kick">${x.kick}</p>
+    <div class="grid2"><div>
     <p class="body">${x.body}</p>
     <div class="live"><b class="l">Live in your app</b>${x.live}</div>
-    <div class="tags">${x.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+    <div class="tags">${x.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div></div>
+    <div>${x.viz}</div></div>
     <p class="say">In one line: ${x.say}</p>
     <details><summary>More detail</summary><ul>${x.more.map(t=>`<li>${t}</li>`).join("")}</ul></details>
   </div></div>`).join("")}</div>
@@ -1449,11 +1567,13 @@ function pageLearn(v){
       <div><b>SHAP</b>A method that measures how much each input pushed one forecast up or down.</div>
       <div><b>LightGBM</b>A fast machine-learning library that builds many small decision trees, each correcting the last.</div>
     </div></div>
-  </div>`;
-  bindLearn();
+  </div>
+  <div class="card qa" style="margin-top:16px"><h3>Questions you might be asked</h3><p class="sub">Short, accurate answers for the review and viva.</p><details><summary>Why did you choose PM2.5?</summary><p>It is the pollutant that most often decides the AQI in Indian cities and the one most closely linked to heart and lung disease. Its particles are small enough to enter the bloodstream.</p></details><details><summary>Why LightGBM and not deep learning?</summary><p>Our data is tabular (rows of numbers). Gradient-boosted trees usually beat neural networks on tabular data, train in minutes, run on an ordinary laptop and can be explained with SHAP. An LSTM baseline is planned for comparison.</p></details><details><summary>How do you know the model is accurate?</summary><p>The last 60 days were kept aside and never used for training. On that test set the average error is about 10.6 µg/m³, 24% lower than the persistence baseline, and the AQI category is right about 76% of the time.</p></details><details><summary>What is persistence?</summary><p>The simplest possible forecast: assume the air will stay exactly as it is now. A useful model must beat it, so it is our baseline.</p></details><details><summary>Where does the data come from, and is it free?</summary><p>Official CPCB and KSPCB station readings through OpenAQ, weather from Open-Meteo and fires from NASA FIRMS. All are free; OpenAQ and FIRMS need a free key.</p></details><details><summary>How often does it update?</summary><p>The desktop app updates when it opens and every 30 minutes; the web version updates every hour. Stations report once an hour.</p></details><details><summary>Is it ward-level?</summary><p>Right now it forecasts at every monitoring station. Estimating every ward from nearby stations with kriging and land-use data is the next phase.</p></details><details><summary>What makes it different from existing AQI apps?</summary><p>Forecasts 48 hours ahead instead of only current readings, an honest range, plain-language reasons, advice for each vulnerable group, and Kannada and Hindi with voice.</p></details><details><summary>What are the limitations?</summary><p>Few stations cover a large city, live forecasts depend on weather forecasts, and some stations go offline. The health advice is general guidance, not medical advice.</p></details></div>`;
+  bindLearn(); fillExplain(F);
 }
 function bindLearn(){
   const stops=[...document.querySelectorAll(".stop")], fill=$("rmFill"), rm=$("rm"), jump=[...document.querySelectorAll("#rmJump button")];
+  document.querySelectorAll("#rmFlow button").forEach(b=>b.onclick=()=>jump[b.dataset.i].click());
   jump.forEach(b=>b.onclick=()=>{ const el=$("stop"+b.dataset.i); if(el) window.scrollTo({top:el.getBoundingClientRect().top+scrollY-90,behavior:quality()==="low"?"auto":"smooth"}); });
   const upd=()=>{ if(!$("rm")) { removeEventListener("scroll",upd); return; }
     const mid=innerHeight*.45; let here=-1;
