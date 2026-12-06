@@ -20,6 +20,16 @@ Tested on 65,174 forecasts it never saw while learning: average error 10.6 µg/m
 | 6. Explain | SHAP measures how much each clue pushed a forecast up or down, turned into plain sentences and what-if scenarios | SHAP (LightGBM TreeSHAP) | `src/vayuvaani/explain.py` |
 | 7. Act | PM2.5 to CPCB AQI categories, 48-hour city and station views, cleanest hours outside, advice for each group in three languages, read aloud | HTML, CSS, JavaScript, gTTS | `src/vayuvaani/app/` |
 
+## When zero stations are reporting
+
+Sometimes the official data feed pauses and no station sends a reading for hours. VayuVaani treats this as a normal state, not a crash:
+
+- **Detect:** if no station has a PM2.5 reading from the last 6 hours, the forecast step stops with a specific "zero stations reporting" result (`NoFreshData` in `src/vayuvaani/forecast.py`) and records it in `reports/outage.json`.
+- **Keep:** the previous forecast and station list stay exactly as they were, so the app never goes blank.
+- **Tell:** the app shows a "Zero stations reporting right now" notice with the time of the last reading. The headline switches to the live CAMS model estimate, or says "at the last reading" if that is unavailable.
+- **Retry:** the desktop app checks again every 15 minutes (instead of 30) and clears the notice by itself when readings return.
+- **Web version:** the hourly build keeps the site that is already live instead of failing, and leaves a warning in the GitHub Actions run.
+
 ## Project roadmap
 
 | Phase | Status | What it covers |

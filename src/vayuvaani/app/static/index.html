@@ -432,6 +432,18 @@ footer{font-size:12px;color:var(--faint);margin-top:26px;line-height:1.5}
 .advgrid b{display:block;font-size:12px}
 @media (max-width:1100px){.stop .grid2{grid-template-columns:1fr}}
 @media (max-width:760px){.viz svg text{font-size:15px}.lflow{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.lflow button::after{display:none}.lflow small{max-width:none}.advgrid{grid-template-columns:1fr}}
+.outage{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;border:1px solid var(--line);border-left:4px solid #e0a321;background:var(--card);border-radius:12px;padding:14px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.outage .oi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(224,163,33,.14);color:#94650a;position:relative}
+[data-theme=dark] .outage .oi{color:#e0a321}
+.outage .oi svg{width:22px;height:22px}
+.outage .oi::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(224,163,33,.45);animation:oping 2.4s ease-out infinite}
+@keyframes oping{from{transform:scale(.85);opacity:1}to{transform:scale(1.3);opacity:0}}
+html[data-q=low] .outage .oi::after{animation:none;opacity:0}
+.outage h3{margin:0 0 4px;font-size:16.5px}
+.outage p{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
+.outage .meta{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.outage .meta b{color:var(--ink);font-weight:650}
+.outage.full{margin:24px auto;max-width:640px}
 /* How it works: a learning roadmap */
 .rm{position:relative;margin:4px 0 18px;padding-left:58px}
 .rm::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:2px;background:var(--line)}
@@ -705,6 +717,7 @@ function renderShell(){
   $("modePill").textContent = s.mode==="demo"?"Demo data (not real)":"Live station data";
   const age=s.forecast_age_min;
   $("updated").textContent = s.forecast_updated ? "Forecast updated "+(age==null?s.forecast_updated:age<1?"just now":age<60?age+" min ago":s.forecast_updated) : "";
+  if(s.outage) $("updated").textContent += " · 0 stations reporting";
   const canChange = s.local!==false && !STATIC;   // phones and the web version can look, not change
   $("refreshBtn").hidden=!(s.forecast_ready&&s.mode) || !canChange; $("refreshBtn").disabled=busy;
   document.documentElement.classList.toggle("viewer", !canChange);
@@ -719,14 +732,30 @@ function route(){
   const [page, arg] = location.hash.slice(2).split("/");
   const v=$("view");
   if(!S.status){ v.innerHTML=""; return; }
-  if(!ready() && page!=="about" && page!=="learn"){ v.innerHTML = welcomeHTML(); bindRun(); return; }
+  if(!ready() && page!=="about" && page!=="learn"){ v.innerHTML = (S.status&&S.status.outage&&S.status.mode ? outageNote(true) : "") + welcomeHTML(); bindRun(); return; }
   const key=(page||"dashboard")+"/"+(arg||""), changed=key!==S.lastPage; S.lastPage=key;
   ({dashboard:pageDashboard, station:pageStation, planner:pagePlanner, alerts:pageAlerts, model:pageModel, learn:pageLearn, about:pageAbout}[page||"dashboard"] || pageDashboard)(v, arg && decodeURIComponent(arg));
   bindRun();
   if(changed){ smoothStop(); scrollTo(0,0); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); }
 }
 function bindRun(){ document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>run(b.dataset.run)); }
-function demoNote(){ return staleNote() + demoNote0(); }
+
+// Zero stations reporting: every station has gone quiet for 6+ hours (usually a delay at OpenAQ).
+// Not an error: the last forecast stays on screen and the app keeps checking.
+function outageNote(full){
+  const st=S.status||{}, o=st.outage; if(!o) return "";
+  const last=o.last_reading?fmtT(o.last_reading):"more than "+o.max_stale_hours+" hours ago";
+  const have=st.forecast_ready && (S.stations||[]).length;
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/><path d="M3 3l18 18"/></svg>';
+  return `<div class="outage${full?" full":""}" role="status"><div class="oi">${icon}</div><div>
+    <h3>Zero stations reporting right now</h3>
+    <p>None of Bengaluru's ${o.stations} monitoring stations has sent a PM2.5 reading in the last ${o.max_stale_hours} hours. This is usually a delay in the official data feed (CPCB/KSPCB via OpenAQ), not a problem with your internet or the app.
+    ${have?` You're seeing the <b>last forecast</b>, made ${esc(st.forecast_updated)}; hours that have already passed are less reliable.`:" A forecast will appear as soon as readings return."}
+    ${STATIC?" The website keeps this forecast until fresh readings arrive.":" VayuVaani checks again every 15 minutes and updates by itself when readings return."}</p>
+    <div class="meta"><span>Last reading from any station: <b>${esc(last)}</b></span><span>Last checked: <b>${esc(fmtT(o.checked))}</b></span></div>
+  </div></div>`;
+}
+function demoNote(){ return (S.status&&S.status.outage ? outageNote() : staleNote()) + demoNote0(); }
 function staleNote(){
   const st=S.status, age=st.forecast_age_min, j=st.job||{};
   if(st.mode!=="real" || age==null || age<180) return "";
@@ -1034,7 +1063,7 @@ function pageDashboard(v){
   const nowAvg = st.filter(s=>s.now_pm25!=null).reduce((a,s,_,arr)=>a+s.now_pm25/arr.length,0);
   const off=S.offline||[];
   v.innerHTML = `<section class="sky" id="sky">${skyHTML(S.live)}</section>` + demoNote() +
-  (off.length?`<div class="offline"><b>${st.length} stations reporting</b>, ${off.length} offline (no reading in the last 6 hours): ${uniqueNames(off.map(o=>o.name)).map(esc).join(", ")}. They come back automatically when their readings resume.</div>`:"") + `
+  (off.length && !(S.status&&S.status.outage)?`<div class="offline"><b>${st.length} stations reporting</b>, ${off.length} offline (no reading in the last 6 hours): ${uniqueNames(off.map(o=>o.name)).map(esc).join(", ")}. They come back automatically when their readings resume.</div>`:"") + `
   <div class="strip">
     <div class="kpi"><div class="label">Cleanest place in the next 24 h</div><div class="val" style="color:${ink(catOf(st[st.length-1].peak.category).hex)}">${r0(st[st.length-1].peak.q50)} <span>µg/m³ at worst</span></div><div class="note">${esc(shortName(st[st.length-1].name))}</div></div>
     <div class="kpi"><div class="label">Worst place in the next 24 h</div><div class="val" style="color:${ink(catOf(worst.peak.category).hex)}">${r0(worst.peak.q50)} <span>µg/m³</span></div><div class="note">${esc(shortName(worst.name))}, ${fmtT(worst.peak.time)}</div></div>
@@ -1074,9 +1103,14 @@ function skyHTML(L){
   const phase = (h<rise-.6||h>set+.6)?"night":(Math.abs(h-rise)<=1.1||Math.abs(h-set)<=1.1)?"dusk":"day";
   const PAL={night:["#0b1d3a","#183a5e","#2b5d78"],dusk:["#22365c","#7a6e9c","#f0b08f"],day:["#5fb0de","#9fd3ea","#e4f4f1"]}[phase];
   // Average of fresh stations, or the CAMS city estimate when there are no stations yet.
+  // With zero stations reporting, the stations' "now" is hours old: prefer the live CAMS estimate.
+  const out=!!(S.status&&S.status.outage);
   const st=S.stations||[], fresh=st.filter(x=>x.now_pm25!=null);
-  const pm = fresh.length ? fresh.reduce((t,x)=>t+x.now_pm25,0)/fresh.length : a.pm25;
-  const src = fresh.length ? `average of ${fresh.length} reporting stations` : "CAMS model estimate";
+  const stAvg = fresh.length ? fresh.reduce((t,x)=>t+x.now_pm25,0)/fresh.length : null;
+  const useCams = (out && a.pm25!=null) || stAvg==null;
+  const pm = useCams ? a.pm25 : stAvg;
+  const old = out && !useCams;   // only the last station reading is left
+  const src = useCams ? (out?"CAMS model estimate, because zero stations are reporting":"CAMS model estimate") : out ? `last reading from ${fresh.length} stations` : `average of ${fresh.length} reporting stations`;
   const cat = pm!=null ? catOfPm(pm) : null, idx = pm!=null ? pmIndex(pm) : null;
   const HAZE={Good:"rgba(0,0,0,0)",Satisfactory:"rgba(214,226,170,.18)",Moderate:"rgba(236,198,110,.30)",Poor:"rgba(232,150,80,.40)","Very Poor":"rgba(205,95,70,.48)",Severe:"rgba(150,60,50,.58)"};
   const greet = h<5?"Good night":h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night";
@@ -1122,12 +1156,12 @@ function skyHTML(L){
     <div class="content ${phase}">
       <div style="flex:1;min-width:0">
         <div class="greet">${greet}, Bengaluru. It's ${now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}.</div>
-        <h1>${cat?`The air is <em class="acc">${cat.name.toLowerCase()}</em> right now`:`Bengaluru's air, <em class="acc">hour by hour</em>`}</h1>
+        <h1>${cat?(old?`The air was <em class="acc">${cat.name.toLowerCase()}</em> at the last reading`:`The air is <em class="acc">${cat.name.toLowerCase()}</em> right now`):`Bengaluru's air, <em class="acc">hour by hour</em>`}</h1>
         <div class="lede">${calm} ${pm!=null?`Reading based on the ${src}.`:""}</div>
         <div class="chips">${wx}</div>${pol?`<div class="chips chips-2">${pol}</div>`:""}
         ${win?`<div class="breath"><i></i>${win}</div>`:""}
       </div>
-      <div class="reading"><div class="num" ${pm!=null?`data-count="${Math.round(pm)}"`:""}>${pm!=null?r0(pm):"–"}</div><div class="unit">µg/m³ of PM2.5 in the air now</div>${cat?`<div class="idx"><span class="chip" style="background:${cat.hex}">${cat.name}</span> index ${idx}</div>`:""}</div>
+      <div class="reading"><div class="num" ${pm!=null?`data-count="${Math.round(pm)}"`:""}>${pm!=null?r0(pm):"–"}</div><div class="unit">µg/m³ of PM2.5 ${old?"at the last reading":useCams&&out?"now (model estimate)":"in the air now"}</div>${cat?`<div class="idx"><span class="chip" style="background:${cat.hex}">${cat.name}</span> index ${idx}</div>`:""}</div>
     </div>`;
 }
 // One row per station, placed on a shared PM2.5 scale (0–150 µg/m³, coloured by AQI band).
@@ -1487,13 +1521,13 @@ function pageLearn(v){
   const STOPS=[
    {k:"collect",viz:vizCollect(F),short:"Collect",sub:"stations, weather, fires",t:"Collect the data",kick:"Every refresh, about 10 seconds",
     body:"VayuVaani starts by gathering three kinds of public data for Bengaluru. Hourly PM2.5 and PM10 readings come from the CPCB and KSPCB monitoring stations through OpenAQ. The weather, both what has happened and the 48-hour forecast, comes from Open-Meteo. Satellite fire detections around Karnataka come from NASA FIRMS, because crop and garbage burning can push PM2.5 up.",
-    live:F.ok?`${F.st.length} station${F.st.length>1?"s are":" is"} reporting right now${F.off.length?`, and ${F.off.length} ${F.off.length>1?"are":"is"} offline (no reading in the last 6 hours)`:""}. Last update: ${esc(F.upd||"–")}.`:"Run a forecast to see live numbers here.",
+    live:S.status&&S.status.outage?`<b>Zero stations are reporting right now</b>: none has sent a reading in the last ${S.status.outage.max_stale_hours} hours, so the app is showing the last forecast and checking again every 15 minutes.`:F.ok?`${F.st.length} station${F.st.length>1?"s are":" is"} reporting right now${F.off.length?`, and ${F.off.length} ${F.off.length>1?"are":"is"} offline (no reading in the last 6 hours)`:""}. Last update: ${esc(F.upd||"–")}.`:"Run a forecast to see live numbers here.",
     tags:["OpenAQ API","Open-Meteo API","NASA FIRMS","Python requests","Parallel downloads"],
     say:"We pull <em>free public data</em> every hour: station readings, weather and satellite fires.",
-    more:["The downloads run in parallel and retry automatically if a server is slow or briefly down.","Only stations with a reading in the last 6 hours are forecast, so stale data never drives a forecast.","OpenAQ is an open platform that republishes the official CPCB and KSPCB readings with a free API key; NASA FIRMS also needs a free key.","If a source fails, the app keeps the last good forecast and tries again after 15, 30 and then 60 minutes."]},
+    more:["The downloads run in parallel and retry automatically if a server is slow or briefly down.","Only stations with a reading in the last 6 hours are forecast, so stale data never drives a forecast.","If zero stations are reporting, VayuVaani keeps the last forecast, shows a clear notice and checks again every 15 minutes instead of failing.","OpenAQ is an open platform that republishes the official CPCB and KSPCB readings with a free API key; NASA FIRMS also needs a free key.","If a source fails, the app keeps the last good forecast and tries again after 15, 30 and then 60 minutes."]},
    {k:"clean",viz:vizClean(),short:"Clean",sub:"remove bad readings",t:"Clean it",kick:"Bad data makes bad forecasts",
     body:"Real sensor data is messy. Stations sometimes report impossible values, get stuck on one number, or jump suddenly for one hour. VayuVaani removes these readings, lines every source up on the same hourly clock, and fills short gaps of up to 3 hours.",
-    live:F.avg!=null?`After cleaning, the average PM2.5 across reporting stations right now is <b>${F.avg} µg/m³</b>.`:"Live numbers appear once a forecast has run.",
+    live:S.status&&S.status.outage?"With zero stations reporting, there is nothing new to clean; the app keeps the last cleaned data and forecast.":F.avg!=null?`After cleaning, the average PM2.5 across reporting stations right now is <b>${F.avg} µg/m³</b>.`:"Live numbers appear once a forecast has run.",
     tags:["pandas","Outlier rules","Hourly alignment","Gap filling"],
     say:"Before learning anything, we <em>clean</em> the sensor data so errors don't teach the model wrong patterns.",
     more:["Impossible readings (negative, or far above any real level) are dropped.","A value repeated for many hours in a row is treated as a stuck sensor.","Gaps longer than 3 hours are left empty rather than guessed.","Times are converted to Indian Standard Time so the hour of day means the same thing for every source."]},
@@ -1568,7 +1602,7 @@ function pageLearn(v){
       <div><b>LightGBM</b>A fast machine-learning library that builds many small decision trees, each correcting the last.</div>
     </div></div>
   </div>
-  <div class="card qa" style="margin-top:16px"><h3>Questions you might be asked</h3><p class="sub">Short, accurate answers for the review and viva.</p><details><summary>Why did you choose PM2.5?</summary><p>It is the pollutant that most often decides the AQI in Indian cities and the one most closely linked to heart and lung disease. Its particles are small enough to enter the bloodstream.</p></details><details><summary>Why LightGBM and not deep learning?</summary><p>Our data is tabular (rows of numbers). Gradient-boosted trees usually beat neural networks on tabular data, train in minutes, run on an ordinary laptop and can be explained with SHAP. An LSTM baseline is planned for comparison.</p></details><details><summary>How do you know the model is accurate?</summary><p>The last 60 days were kept aside and never used for training. On that test set the average error is about 10.6 µg/m³, 24% lower than the persistence baseline, and the AQI category is right about 76% of the time.</p></details><details><summary>What is persistence?</summary><p>The simplest possible forecast: assume the air will stay exactly as it is now. A useful model must beat it, so it is our baseline.</p></details><details><summary>Where does the data come from, and is it free?</summary><p>Official CPCB and KSPCB station readings through OpenAQ, weather from Open-Meteo and fires from NASA FIRMS. All are free; OpenAQ and FIRMS need a free key.</p></details><details><summary>How often does it update?</summary><p>The desktop app updates when it opens and every 30 minutes; the web version updates every hour. Stations report once an hour.</p></details><details><summary>Is it ward-level?</summary><p>Right now it forecasts at every monitoring station. Estimating every ward from nearby stations with kriging and land-use data is the next phase.</p></details><details><summary>What makes it different from existing AQI apps?</summary><p>Forecasts 48 hours ahead instead of only current readings, an honest range, plain-language reasons, advice for each vulnerable group, and Kannada and Hindi with voice.</p></details><details><summary>What are the limitations?</summary><p>Few stations cover a large city, live forecasts depend on weather forecasts, and some stations go offline. The health advice is general guidance, not medical advice.</p></details></div>`;
+  <div class="card qa" style="margin-top:16px"><h3>Questions you might be asked</h3><p class="sub">Short, accurate answers for the review and viva.</p><details><summary>Why did you choose PM2.5?</summary><p>It is the pollutant that most often decides the AQI in Indian cities and the one most closely linked to heart and lung disease. Its particles are small enough to enter the bloodstream.</p></details><details><summary>Why LightGBM and not deep learning?</summary><p>Our data is tabular (rows of numbers). Gradient-boosted trees usually beat neural networks on tabular data, train in minutes, run on an ordinary laptop and can be explained with SHAP. An LSTM baseline is planned for comparison.</p></details><details><summary>How do you know the model is accurate?</summary><p>The last 60 days were kept aside and never used for training. On that test set the average error is about 10.6 µg/m³, 24% lower than the persistence baseline, and the AQI category is right about 76% of the time.</p></details><details><summary>What is persistence?</summary><p>The simplest possible forecast: assume the air will stay exactly as it is now. A useful model must beat it, so it is our baseline.</p></details><details><summary>Where does the data come from, and is it free?</summary><p>Official CPCB and KSPCB station readings through OpenAQ, weather from Open-Meteo and fires from NASA FIRMS. All are free; OpenAQ and FIRMS need a free key.</p></details><details><summary>How often does it update?</summary><p>The desktop app updates when it opens and every 30 minutes; the web version updates every hour. Stations report once an hour.</p></details><details><summary>Is it ward-level?</summary><p>Right now it forecasts at every monitoring station. Estimating every ward from nearby stations with kriging and land-use data is the next phase.</p></details><details><summary>What makes it different from existing AQI apps?</summary><p>Forecasts 48 hours ahead instead of only current readings, an honest range, plain-language reasons, advice for each vulnerable group, and Kannada and Hindi with voice.</p></details><details><summary>What happens if zero stations are reporting?</summary><p>Sometimes the official feed pauses and no station sends a reading for hours. VayuVaani treats this as a known state, not a crash: it keeps the last forecast on screen, shows a "Zero stations reporting" notice with the time of the last reading, and checks again every 15 minutes. The web version keeps its last published forecast until fresh readings arrive.</p></details><details><summary>What are the limitations?</summary><p>Few stations cover a large city, live forecasts depend on weather forecasts, and some stations go offline. The health advice is general guidance, not medical advice.</p></details></div>`;
   bindLearn(); fillExplain(F);
 }
 function bindLearn(){

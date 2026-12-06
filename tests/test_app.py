@@ -31,3 +31,16 @@ def test_cache_reuses_until_file_changes(tmp_path):
     f.write_text("b")
     os.utime(f, (time.time() + 5, time.time() + 5))
     assert server._cached("t", [f], fn) == 2
+
+
+def test_zero_stations_is_a_notice_not_an_error():
+    from vayuvaani import forecast
+    from vayuvaani.app import server
+
+    def quiet():
+        raise forecast.NoFreshData("Zero stations reporting")
+    server._run_job("refresh", [("Getting the latest readings", quiet)])
+    snap = server.JOB.snapshot()
+    assert snap["error"] is None
+    assert "Zero stations" in snap["notice"]
+    assert snap["steps"][0]["status"] == "skipped"

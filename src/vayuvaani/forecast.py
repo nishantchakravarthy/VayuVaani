@@ -138,9 +138,14 @@ def live(settings: Settings) -> pd.DataFrame:
 
     history = _recent_table(settings, stations, meas, wx[wx["time"] <= now], fires)
     history = drop_stale(settings, history, stations, now)
+    if history.empty or history["pm25"].notna().sum() == 0:
+        raise NoFreshData("Zero stations reporting: none of the %d stations has sent a PM2.5 reading in the last %d hours "
+                          "(usually a delay at OpenAQ). Keeping the previous forecast; checking again in 15 minutes."
+                          % (len(stations), MAX_STALE_HOURS))
     # Pass all weather hours: if a station's latest reading is a few hours old,
     # the forecast starts from that reading and needs the weather in between.
     out = _predict(settings, history, wx)
+    (settings.path("reports") / "outage.json").unlink(missing_ok=True)
     log.info("Forecast ready in %.0f s", time.time() - t0)
     return out
 
@@ -153,13 +158,24 @@ def drop_stale(settings, history: pd.DataFrame, stations: pd.DataFrame, now) -> 
     and record them so the app can show them as offline."""
     last = history.dropna(subset=["pm25"]).groupby("station_id")["time"].max()
     fresh = last[last >= now - pd.Timedelta(hours=MAX_STALE_HOURS)].index
+    import json
+    outage = settings.path("reports") / "outage.json"
+    if len(fresh) == 0:
+        # Zero stations reporting. Keep the offline list that matches the forecast
+        # still on screen, and record the outage so the app can explain it.
+        newest = last.max() if len(last) else None
+        outage.write_text(json.dumps({
+            "checked": pd.Timestamp(now).strftime("%Y-%m-%dT%H:%M"),
+            "last_reading": None if newest is None or pd.isna(newest) else pd.Timestamp(newest).strftime("%Y-%m-%dT%H:%M"),
+            "stations": int(len(stations)), "max_stale_hours": MAX_STALE_HOURS}, indent=2), encoding="utf-8")
+        log.info("Zero stations reporting: none of %d stations has a reading in the last %d hours", len(stations), MAX_STALE_HOURS)
+        return history.iloc[0:0]
     offline = []
     for _, st in stations.iterrows():
         if st["station_id"] not in fresh:
             t = last.get(st["station_id"])
             offline.append({"station_id": st["station_id"], "name": st["name"],
                             "last_reading": None if pd.isna(t) else pd.Timestamp(t).strftime("%Y-%m-%dT%H:%M")})
-    import json
     with open(settings.path("reports") / "offline_stations.json", "w", encoding="utf-8") as f:
         json.dump(offline, f, indent=2)
     if offline:

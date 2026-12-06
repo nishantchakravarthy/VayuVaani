@@ -46,6 +46,33 @@ def test_live_forecast_with_fake_apis(settings, monkeypatch):
     assert out["pm25_q50"].notna().all()
     assert out["t_wind_speed"].notna().all() if "t_wind_speed" in out else True
 
+    # Zero stations reporting: every reading is older than 6 hours.
+    import pytest
+    reports = settings.path("reports")
+    fc_before = (reports / "latest_forecast.csv").read_bytes()
+    off_before = (reports / "offline_stations.json").read_text()
+    stale_end = {"h": 10}
+
+    def stale_hours(settings, sensor_id, start, end, **kw):
+        t = pd.date_range(pd.Timestamp(start), now - pd.Timedelta(hours=stale_end["h"]), freq="h")
+        utc = t.tz_localize(settings.timezone).tz_convert("UTC")
+        return pd.DataFrame({"time_utc": utc, "value": 40 + 10 * np.sin(np.arange(len(t)) / 4)})
+
+    monkeypatch.setattr(openaq, "sensor_hours", stale_hours)
+    with pytest.raises(forecast.NoFreshData, match="Zero stations reporting"):
+        forecast.live(settings)
+    import json
+    outage = json.loads((reports / "outage.json").read_text())
+    assert outage["stations"] == len(st) and outage["last_reading"]
+    # The previous forecast and its offline list stay exactly as they were.
+    assert (reports / "latest_forecast.csv").read_bytes() == fc_before
+    assert (reports / "offline_stations.json").read_text() == off_before
+
+    # Readings come back: the outage clears by itself.
+    stale_end["h"] = 1
+    forecast.live(settings)
+    assert not (reports / "outage.json").exists()
+
 
 def test_live_reports_rejected_key(settings, monkeypatch):
     import pytest

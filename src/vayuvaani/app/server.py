@@ -69,13 +69,14 @@ class Job:
         self.name = None
         self.running = False
         self.error = None
+        self.notice = None  # not a failure, just something to tell the user (zero stations reporting)
         self.steps: list[dict] = []
         self.lines: deque[str] = deque(maxlen=200)
         self.finished_at = None
 
     def snapshot(self) -> dict:
         with self.lock:
-            return {"name": self.name, "running": self.running, "error": self.error,
+            return {"name": self.name, "running": self.running, "error": self.error, "notice": self.notice,
                     "steps": [dict(s) for s in self.steps], "log": list(self.lines)[-40:],
                     "finished_at": self.finished_at}
 
@@ -93,6 +94,7 @@ class _JobLogHandler(logging.Handler):
 def _run_job(name: str, steps: list[tuple[str, callable]]) -> None:
     with JOB.lock:
         JOB.name, JOB.running, JOB.error, JOB.finished_at = name, True, None, None
+        JOB.notice = None
         JOB.steps = [{"label": label, "status": "waiting"} for label, _ in steps]
         JOB.lines.clear()
     try:
@@ -103,6 +105,13 @@ def _run_job(name: str, steps: list[tuple[str, callable]]) -> None:
             fn()
             with JOB.lock:
                 JOB.steps[i]["status"] = "done"
+    except forecast.NoFreshData as exc:  # zero stations reporting: not a failure, the old forecast stays
+        log.warning("%s", exc)
+        with JOB.lock:
+            JOB.notice = str(exc)
+            for s in JOB.steps:
+                if s["status"] == "running":
+                    s["status"] = "skipped"
     except Exception as exc:  # show any failure in the app instead of crashing
         log.error("%s", exc)
         log.debug(traceback.format_exc())
@@ -268,8 +277,18 @@ def status() -> dict:
         "prebuilt": _prebuilt_ready(),
         "phone": {"on": LAN_FLAG.exists(), "serving": SERVING_LAN, "urls": lan_addresses() if SERVING_LAN else []},
         "forecast_age_min": round((time.time() - fc.stat().st_mtime) / 60) if fc.exists() else None,
+        "outage": _outage(reports),
         "job": JOB.snapshot(),
     }
+
+
+def _outage(reports) -> dict | None:
+    """Set while zero stations are reporting; cleared by the next good forecast."""
+    p = reports / "outage.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    except (OSError, ValueError):
+        return None
 
 
 _CACHE: dict = {}
@@ -659,6 +678,8 @@ def _auto_refresh_loop() -> None:
                 continue
             failed = JOB.name == "refresh" and JOB.error
             wait = AUTO_REFRESH_MIN if not failed else min(60, 15 * 2 ** _AUTO["fails"])
+            if st.get("outage"):
+                wait = 15  # zero stations reporting: look again sooner
             if (st["mode"] == "real" and st["keys"]["openaq"] and st["model_ready"]
                     and not JOB.running and (age is None or age >= AUTO_REFRESH_MIN)
                     and time.time() - _AUTO["last"] >= wait * 60):
