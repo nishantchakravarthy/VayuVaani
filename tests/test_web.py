@@ -28,3 +28,24 @@ def test_web_build_writes_every_answer(settings, tmp_path, monkeypatch):
         assert (out / "data/explain" / f"{st['id']}.json").exists()
     status = json.loads((out / "data/status.json").read_text())
     assert status["local"] is False and status["web"] is True
+
+
+def test_site_build_skips_quietly_when_no_station_is_fresh(tmp_path, monkeypatch, capsys):
+    """Late stations are not a failure: keep the live site and tell the workflow to skip deploy."""
+    import pandas as pd
+    import pytest
+    from vayuvaani import forecast, web
+
+    # _predict refuses an empty history with a clear, specific error
+    with pytest.raises(forecast.NoFreshData):
+        forecast._predict(None, pd.DataFrame(columns=["station_id", "time", "pm25"]), pd.DataFrame())
+
+    def no_data(*a, **k):
+        raise forecast.NoFreshData("No station has reported PM2.5 in the last 6 hours")
+    monkeypatch.setattr(web, "build", no_data)
+    gh_out = tmp_path / "gh_output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(gh_out))
+    monkeypatch.setattr("sys.argv", ["web", str(tmp_path / "site")])
+    web.main()  # must not raise
+    assert "skip=true" in gh_out.read_text()
+    assert "::warning::" in capsys.readouterr().out

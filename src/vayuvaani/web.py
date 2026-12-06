@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import logging
 import shutil
 import time
@@ -84,7 +85,15 @@ def main() -> None:
     ap.add_argument("--no-refresh", action="store_true", help="use the forecast already on disk")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(message)s", datefmt="%H:%M:%S")
-    build(a.out, refresh=not a.no_refresh)
+    try:
+        build(a.out, refresh=not a.no_refresh)
+    except forecast.NoFreshData as exc:
+        # Not a failure: the stations are just late. Keep the site that is already live.
+        print(f"::warning::{exc}")
+        gh_out = os.environ.get("GITHUB_OUTPUT")
+        if gh_out:
+            with open(gh_out, "a", encoding="utf-8") as fh:
+                fh.write("skip=true\n")
 
 
 if __name__ == "__main__":

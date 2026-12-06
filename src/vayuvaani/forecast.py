@@ -26,18 +26,28 @@ log = logging.getLogger(__name__)
 HISTORY_HOURS = 72  # enough for the 48-hour lag and 24-hour rolling features
 
 
+class NoFreshData(RuntimeError):
+    """No station has a recent enough reading to forecast from. Usually a
+    temporary delay at OpenAQ; the last forecast stays in place."""
+
+
 def _future_context(settings: Settings, start, end) -> pd.DataFrame:
     return events.daily_flags(events.load(settings), start, end)[["date"] + EVENT_COLS]
 
 
 def _predict(settings: Settings, history: pd.DataFrame, future_wx: pd.DataFrame) -> pd.DataFrame:
+    if history.empty or history["pm25"].notna().sum() == 0:
+        raise NoFreshData("No station has reported PM2.5 in the last %d hours (a delay at OpenAQ). "
+                          "Keeping the previous forecast; the app will try again later." % MAX_STALE_HOURS)
+    if future_wx.empty or future_wx["time"].isna().all():
+        raise RuntimeError("The weather forecast came back empty. Keeping the previous forecast; the app will try again later.")
     fc = QuantileForecaster.load(settings.path("models") / "forecaster.joblib")
     max_h = settings.model["max_horizon_hours"]
     start = history["time"].min()
     ctx = _future_context(settings, start, future_wx["time"].max() + pd.Timedelta(hours=max_h))
     X, meta = make_inference_rows(history, future_wx, ctx, max_h)
     if X.empty:
-        raise RuntimeError("No station has a recent PM2.5 reading to forecast from.")
+        raise NoFreshData("No station has a recent PM2.5 reading to forecast from.")
     pred = summarise(fc.predict(X), fc.quantiles)
     out = pd.concat([meta, pred.round(1)], axis=1)
     # Keep the model inputs so the app can explain each forecast hour.

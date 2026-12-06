@@ -28,13 +28,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.site.outputs.skip }}
     env:
       TZ: Asia/Kolkata
       OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
       FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -46,13 +48,17 @@ jobs:
         run: |
           if [ -z "$OPENAQ_API_KEY" ]; then echo "::error::Add the OPENAQ_API_KEY secret in Settings > Secrets and variables > Actions"; exit 1; fi
       - name: Forecast and build the site
+        id: site
         run: python -m vayuvaani.web site
-      - uses: actions/upload-pages-artifact@v3
+      # If no station has reported recently, keep the site that is already live.
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.site.outputs.skip != 'true'
         with:
           path: site
 
   deploy:
     needs: build
+    if: needs.build.outputs.skip != 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
