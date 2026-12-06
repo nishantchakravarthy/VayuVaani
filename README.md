@@ -21,6 +21,8 @@ Pages: Today's air, Stations, Plan outdoors, Alerts (SMS and voice in English, K
 
 ## On every device
 
+**Live web version:** https://vayuvaani.vercel.app (also at https://nishantchakravarthy.github.io/VayuVaani/). GitHub Actions rebuilds it every hour; Vercel serves that same build (see `vercel.json`).
+
 | Device | How |
 |---|---|
 | **Windows** | Double-click `VayuVaani.bat`. |

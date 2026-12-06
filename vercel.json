@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "https://nishantchakravarthy.github.io/VayuVaani/" },
+    { "source": "/:path*", "destination": "https://nishantchakravarthy.github.io/VayuVaani/:path*" }
+  ]
+}
