@@ -32,8 +32,9 @@ def _forecast(now):
 
 def test_full_run_is_stored_with_alerts(settings):
     now = pd.Timestamp.now().floor("h")
-    hist = pd.DataFrame({"station_id": ["s1", "s1", "s2"], "time": [now - pd.Timedelta(hours=1), now, now],
-                         "pm25": [80.0, 90.0, 25.0], "pm10": [120.0, None, 40.0]})
+    hist = pd.DataFrame({"station_id": ["s1", "s1", "s2", "s2"],
+                         "time": [now - pd.Timedelta(hours=1), now, now, now - pd.Timedelta(hours=2)],
+                         "pm25": [80.0, 90.0, 25.0, 0.04], "pm10": [120.0, None, 40.0, 2000.0]})  # 0.04 rounds to 0: skipped
     run_id = db.record(settings, STATIONS, hist, _forecast(now), "ok")
     assert run_id == 1
     with db.connect(settings) as conn:

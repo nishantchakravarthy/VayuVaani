@@ -124,7 +124,11 @@ def save_readings(conn: sqlite3.Connection, history: pd.DataFrame) -> int:
     if h.empty:
         return 0
     pm10 = h["pm10"] if "pm10" in h else pd.Series([None] * len(h), index=h.index)
-    clean = lambda v: None if pd.isna(v) or not (0 < float(v) <= 999) else round(float(v), 1)
+    def clean(v):  # round first: 0.04 would become 0.0 and break the CHECK constraint
+        if v is None or pd.isna(v):
+            return None
+        v = round(float(v), 1)
+        return v if 0 < v <= 999 else None
     rows = list(zip(h["station_id"], _ts(h["time"]), map(clean, h["pm25"]), map(clean, pm10)))
     rows = [r for r in rows if r[2] is not None]
     conn.executemany(
