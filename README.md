@@ -149,3 +149,7 @@ forecast path with the APIs replaced by fake data.
 The code is released under the [MIT License](LICENSE).
 
 Air quality and weather data fetched at run time stay under their providers' own terms: OpenAQ, CPCB and data.gov.in, and Open-Meteo.
+
+## Forecast history database
+
+Every refresh is also saved to a local SQLite database, `data/vayuvaani.db` (code in `src/vayuvaani/db.py`), so the history can be queried later. It has five tables: `stations`, `readings` (cleaned hourly PM2.5 and PM10), `forecast_runs` (one row per refresh, with status `ok`, `zero_stations` or `failed`), `forecasts` (48 hourly quantile forecasts per station per run) and `alerts` (forecast hours where the chance of Poor air reached 30%). Foreign keys, CHECK constraints and indexes keep the data consistent and fast to query, and each refresh is written in a single transaction. The app reads it through `/api/history`.

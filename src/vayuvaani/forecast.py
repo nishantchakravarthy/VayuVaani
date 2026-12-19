@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
 
-from . import pipeline
+from . import db, pipeline
 from .config import Settings
 from .features import EVENT_COLS, WEATHER_COLS, make_inference_rows
 from .model import QuantileForecaster, summarise
@@ -139,13 +139,16 @@ def live(settings: Settings) -> pd.DataFrame:
     history = _recent_table(settings, stations, meas, wx[wx["time"] <= now], fires)
     history = drop_stale(settings, history, stations, now)
     if history.empty or history["pm25"].notna().sum() == 0:
-        raise NoFreshData("Zero stations reporting: none of the %d stations has sent a PM2.5 reading in the last %d hours "
-                          "(usually a delay at OpenAQ). Keeping the previous forecast; checking again in 15 minutes."
-                          % (len(stations), MAX_STALE_HOURS))
+        msg = ("Zero stations reporting: none of the %d stations has sent a PM2.5 reading in the last %d hours "
+               "(usually a delay at OpenAQ). Keeping the previous forecast; checking again in 15 minutes."
+               % (len(stations), MAX_STALE_HOURS))
+        db.record(settings, stations, None, None, "zero_stations", msg)
+        raise NoFreshData(msg)
     # Pass all weather hours: if a station's latest reading is a few hours old,
     # the forecast starts from that reading and needs the weather in between.
     out = _predict(settings, history, wx)
     (settings.path("reports") / "outage.json").unlink(missing_ok=True)
+    db.record(settings, stations, history, out, "ok")  # keep the history; never blocks the forecast
     log.info("Forecast ready in %.0f s", time.time() - t0)
     return out
 

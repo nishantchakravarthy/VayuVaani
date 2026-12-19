@@ -29,7 +29,7 @@ from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
-from .. import aqi, explain, forecast, pipeline, train
+from .. import aqi, db, explain, forecast, pipeline, train
 from ..sources import firms
 from ..config import PROJECT_ROOT, load_settings
 from ..model import QuantileForecaster
@@ -591,6 +591,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(evaluation_payload())
             elif route == "/api/accuracy":
                 self._json(accuracy_payload())
+            elif route == "/api/history":
+                s_ = load_settings()  # forecast history from the local SQLite database
+                self._json({"runs": db.recent_runs(s_, int(q.get("limit", 20))), "stations": db.station_week(s_, int(q.get("days", 7)))})
             elif route == "/api/explain":
                 self._json(explain_payload(q.get("station", ""), q.get("time")))
             elif route == "/api/live":

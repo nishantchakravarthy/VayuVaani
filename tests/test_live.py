@@ -68,6 +68,9 @@ def test_live_forecast_with_fake_apis(settings, monkeypatch):
     assert (reports / "latest_forecast.csv").read_bytes() == fc_before
     assert (reports / "offline_stations.json").read_text() == off_before
 
+    from vayuvaani import db
+    runs = db.recent_runs(settings)
+    assert runs[0]["status"] == "zero_stations" and runs[1]["status"] == "ok"
     # Readings come back: the outage clears by itself.
     stale_end["h"] = 1
     forecast.live(settings)
